@@ -1,0 +1,2036 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VolleyPath</title>
+<style>
+:root{
+ --bg:#f5f7fb;--card:#fff;--text:#132033;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;
+ --green:#16a34a;--orange:#f97316;--purple:#7c3aed;--red:#dc2626;--cyan:#0891b2;--gold:#ca8a04;
+ --blue-soft:#eff6ff;--green-soft:#f0fdf4;--orange-soft:#fff7ed;--purple-soft:#faf5ff;--shadow:0 4px 16px rgba(15,23,42,.06)
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+.app{max-width:1180px;margin:auto;min-height:100vh}
+.top{background:linear-gradient(90deg,#ffffff 0%,#f8fbff 52%,#fbf9ff 100%);border-bottom:1px solid var(--line);padding:16px 22px;position:sticky;top:0;z-index:10}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:22px;font-weight:850;letter-spacing:-.02em;background:linear-gradient(90deg,var(--accent),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.badge{padding:6px 10px;border-radius:999px;background:linear-gradient(135deg,#eff6ff,#faf5ff);color:#4338ca;font-size:12px;font-weight:800}
+nav{display:flex;gap:8px;overflow:auto;margin-top:14px;padding-bottom:2px}
+nav button{border:0;background:#f1f3f6;padding:10px 14px;border-radius:10px;font-weight:750;color:#4b5563;white-space:nowrap;cursor:pointer}
+nav button.active{background:linear-gradient(135deg,var(--accent),#4f46e5);color:#fff;box-shadow:0 4px 10px rgba(37,99,235,.18)}
+main{padding:22px}
+.view{display:none}.view.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}.card:before{content:'';position:absolute;left:0;top:0;width:100%;height:3px;background:linear-gradient(90deg,#dbeafe,#ede9fe);opacity:.9}
+.card h3{margin:0 0 10px}
+.big{font-size:34px;font-weight:850;letter-spacing:-.03em}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.pill{display:inline-block;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:750;background:linear-gradient(135deg,#eef2ff,#f5f3ff);color:#4338ca;margin:3px 3px 0 0}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.wrap{flex-wrap:wrap}
+.tag{font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+h1{margin:0 0 5px;font-size:28px;letter-spacing:-.03em}
+.hero{margin-bottom:18px}
+.progress{height:9px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--purple))}
+.btn{border:1px solid var(--line);background:#fff;padding:9px 12px;border-radius:10px;cursor:pointer;font-weight:700}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#4f46e5);border-color:transparent;color:#fff;box-shadow:0 3px 9px rgba(37,99,235,.16)}
+.btn.danger{color:var(--red)}
+.check{width:24px;height:24px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;cursor:pointer}
+.done{background:var(--green)!important;color:#fff;border-color:var(--green)!important}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.dow{padding:10px;text-align:center;font-size:12px;font-weight:850;color:var(--muted);background:#f8fafc}
+.day{min-height:125px;padding:8px;border-top:1px solid var(--line);border-right:1px solid var(--line);cursor:pointer}
+.day:hover{background:#fafcff}.day:nth-child(7n){border-right:0}
+.date{font-weight:850;font-size:13px}
+.event{font-size:11px;margin-top:6px;padding:5px 6px;border-radius:7px;background:#eff6ff;color:#1d4ed8;overflow:hidden;text-overflow:ellipsis}
+.event.v{background:#eef2ff;color:#4338ca}.event.f{background:#f0fdf4;color:#15803d}.event.g{background:#fff7ed;color:#c2410c}.event.t{background:#faf5ff;color:#6d28d9}.event.r{background:#fef2f2;color:#b91c1c}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.controls button{border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:9px;cursor:pointer}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+label{font-size:12px;font-weight:800;color:#4b5563}
+input,select,textarea{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px;background:#fff;color:var(--text);margin-top:5px}
+textarea{min-height:85px;resize:vertical}
+.stat{display:flex;align-items:end;justify-content:space-between;gap:10px}
+.kpi{font-size:28px;font-weight:850}
+.list-actions{display:flex;gap:6px}
+.sep{height:1px;background:var(--line);margin:14px 0}
+.timeline .item b{display:block;margin-bottom:3px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:30px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;align-items:center;justify-content:center;padding:20px;z-index:30}
+.modal.open{display:flex}.modalbox{width:min(520px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 20px 60px rgba(15,23,42,.25)}
+@media(max-width:850px){.grid,.grid2{grid-template-columns:1fr}.calendar{grid-template-columns:repeat(7,minmax(82px,1fr));overflow-x:auto}.day{min-height:110px}.formgrid{grid-template-columns:1fr}}
+@media(max-width:600px){main{padding:14px}.top{padding:14px}.brand{font-size:20px}.card{padding:15px}.big{font-size:30px}}
+
+.card.accent-blue:before{background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+.card.accent-purple:before{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.card.accent-green:before{background:linear-gradient(90deg,#16a34a,#4ade80)}
+#gcse .card:nth-of-type(1):before{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+#gcse .card:nth-of-type(2):before{background:linear-gradient(90deg,#0891b2,#67e8f9)}
+#gcse .card:nth-of-type(3):before{background:linear-gradient(90deg,#7c3aed,#c4b5fd)}
+#training .card:nth-of-type(1):before{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+#training .card:nth-of-type(2):before{background:linear-gradient(90deg,#16a34a,#86efac)}
+#training .card:nth-of-type(3):before{background:linear-gradient(90deg,#f97316,#fdba74)}
+#matches .card:nth-of-type(1):before{background:linear-gradient(90deg,#f97316,#facc15)}
+#profile .card:nth-of-type(1):before{background:linear-gradient(90deg,#2563eb,#7c3aed)}
+
+
+@media(max-width:650px){
+ nav{position:fixed;left:10px;right:10px;bottom:10px;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:7px;box-shadow:0 10px 30px rgba(15,23,42,.14);margin:0}
+ nav button{flex:1;padding:9px 8px;font-size:11px}
+ main{padding-bottom:90px}
+}
+.hero h1{background:linear-gradient(90deg,#132033,#334155);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+
+.momentum-hero{background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(124,58,237,.08))}
+.momentum-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.xp-orb{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-size:28px;font-weight:800;box-shadow:0 10px 26px rgba(37,99,235,.22)}
+.xp-row{display:flex;justify-content:space-between;gap:12px;margin:18px 0 8px;font-size:13px;color:#64748b}
+.xpbar{height:13px;border-radius:999px;background:#e8eef8;overflow:hidden}
+.xpbar>div{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#7c3aed);border-radius:999px;transition:.35s ease}
+.momentum-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.momentum-stats div{padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.7);text-align:center}
+.momentum-stats b{display:block;font-size:22px}.momentum-stats span{font-size:11px;color:#64748b}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.quest{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.quest:last-child{border-bottom:0}.quest-main{flex:1}.quest-title{font-weight:750}.quest-reward{font-size:12px;color:#2563eb;font-weight:700}
+.quest button{min-width:76px}.quest.done{opacity:.6}.quest.done .quest-title{text-decoration:line-through}
+.achievement-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.achievement{padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff;min-height:118px}
+.achievement.locked{opacity:.42;filter:grayscale(.8)}
+.achievement .ico{font-size:27px}.achievement .name{font-weight:800;margin-top:8px}.achievement .desc{font-size:12px;color:#64748b;margin-top:4px}
+.achievement.rare{box-shadow:inset 0 0 0 1px rgba(124,58,237,.25);background:linear-gradient(180deg,#fff,rgba(124,58,237,.04))}
+.quickxp{display:flex;flex-wrap:wrap;gap:8px}
+.xp-toast{position:fixed;left:50%;top:90px;transform:translateX(-50%);background:#132033;color:white;padding:12px 16px;border-radius:999px;z-index:999;box-shadow:0 10px 30px rgba(15,23,42,.25);font-weight:750;animation:xpPop 1.8s ease forwards}
+@keyframes xpPop{0%{opacity:0;transform:translate(-50%,-8px) scale(.95)}15%,75%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-12px) scale(.98)}}
+@media(max-width:700px){.achievement-grid{grid-template-columns:repeat(2,1fr)}.momentum-stats{grid-template-columns:repeat(3,1fr)}}
+
+
+.momentum-nav{white-space:nowrap}
+.momentum-fab{
+  position:fixed;right:18px;bottom:18px;z-index:9999;
+  border:0;border-radius:999px;padding:12px 16px;
+  font:inherit;font-weight:800;background:#2563eb;color:#fff;
+  box-shadow:0 12px 28px rgba(15,23,42,.22);cursor:pointer
+}
+@media(min-width:900px){.momentum-fab{right:26px;bottom:26px}}
+
+
+.mega-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mega-stat{padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.mega-stat b{display:block;font-size:27px}.mega-stat span{font-size:12px;color:#64748b}
+.vp-manager{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.vp-manage-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.vp-pill-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vp-pill{display:inline-flex;gap:8px;align-items:center;padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.vp-pill button{border:0;background:transparent;color:#ef4444;font-weight:900;cursor:pointer}
+.vp-progress{height:10px;background:#e8eef8;border-radius:999px;overflow:hidden;margin-top:8px}
+.vp-progress>div{height:100%;background:linear-gradient(90deg,#2563eb,#7c3aed);border-radius:999px}
+.vp-goal{padding:13px;border:1px solid var(--line);border-radius:15px;margin-top:10px}
+.vp-grade{display:grid;grid-template-columns:1fr 100px 100px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.vp-grade:last-child{border-bottom:0}
+.vp-quest-builder{display:grid;grid-template-columns:1fr 90px 100px auto;gap:8px}
+.vp-badges{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+.vp-badge{padding:11px;border:1px solid var(--line);border-radius:14px;text-align:center;background:#fff}
+.vp-badge .i{font-size:25px}.vp-badge .n{font-size:11px;font-weight:800;margin-top:5px}
+.vp-notice{padding:12px 14px;border-radius:14px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a}
+.vp-theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.vp-theme{padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.vp-swatch{height:25px;border-radius:8px;margin-bottom:7px}
+@media(max-width:850px){.mega-grid{grid-template-columns:1fr 1fr}.vp-badges{grid-template-columns:repeat(3,1fr)}.vp-grade,.vp-quest-builder{grid-template-columns:1fr}.vp-theme-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.mega-grid{grid-template-columns:1fr}.vp-badges{grid-template-columns:repeat(2,1fr)}.vp-manage-row{align-items:flex-start}}
+
+
+.vp-default-quests{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.vp-default-quest{padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.vp-default-quest.done{opacity:.62}
+.vp-default-quest .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.vp-default-quest .icon{font-size:24px}
+.vp-default-quest .reward{font-size:12px;font-weight:800;color:#2563eb;margin-top:6px}
+.vp-ach-roadmap{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.vp-ach-item{padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.vp-ach-item.unlocked{box-shadow:inset 0 0 0 1px rgba(34,197,94,.25)}
+.vp-ach-item.rare{background:linear-gradient(180deg,#fff,rgba(124,58,237,.04))}
+.vp-ach-head{display:flex;gap:10px;align-items:flex-start}
+.vp-ach-icon{font-size:25px}
+.vp-ach-body{flex:1}
+.vp-ach-name{font-weight:800}
+.vp-ach-need{font-size:12px;color:#64748b;margin-top:3px}
+.vp-ach-status{font-size:11px;font-weight:800;margin-top:8px}
+.vp-mini-progress{height:7px;background:#e8eef8;border-radius:999px;overflow:hidden;margin-top:7px}
+.vp-mini-progress>div{height:100%;background:linear-gradient(90deg,#2563eb,#7c3aed);border-radius:999px}
+@media(max-width:700px){.vp-default-quests,.vp-ach-roadmap{grid-template-columns:1fr}}
+
+
+.cloud-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cloud-status{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.cloud-dot{width:10px;height:10px;border-radius:50%;background:#94a3b8;flex:0 0 auto}
+.cloud-dot.on{background:#22c55e}
+.cloud-dot.warn{background:#f59e0b}
+.cloud-auth-form{display:grid;gap:10px;margin-top:12px}
+.cloud-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cloud-user{padding:13px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:12px}
+.cloud-note{font-size:12px;color:#64748b;margin-top:8px}
+.cloud-syncbox{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:12px}
+.cloud-last{font-size:12px;color:#64748b;margin-top:6px}
+@media(max-width:700px){.cloud-grid{grid-template-columns:1fr}}
+
+
+/* v8.8 — hide the top navigation scrollbar while keeping swipe/scroll */
+nav{
+  -ms-overflow-style:none;
+  scrollbar-width:none;
+}
+nav::-webkit-scrollbar{
+  display:none;
+  width:0;
+  height:0;
+}
+
+
+/* v8.4 — iPhone home-indicator safe area
+   Keeps tappable/scrollable app content away from the swipe-to-home gesture. */
+html{
+  background:var(--bg,#f8fafc);
+}
+body{
+  padding-bottom:calc(28px + env(safe-area-inset-bottom, 0px));
+}
+main{
+  padding-bottom:calc(44px + env(safe-area-inset-bottom, 0px));
+}
+/* If anything is fixed/sticky to the bottom, lift it above the iPhone home indicator. */
+.bottom-nav,.bottom-bar,.floating,.fab,[style*="position:fixed"][style*="bottom:"]{
+  bottom:calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+
+
+
+/* v8.7 — iPhone-friendly LEFT slide-out navigation */
+#vpMobileMenuBtn,
+#vpNavBackdrop{
+  display:none;
+}
+
+@media (max-width:700px){
+  body{
+    padding-left:0 !important;
+  }
+
+  /* Small button safely away from the iPhone home indicator */
+  #vpMobileMenuBtn{
+    display:flex;
+    position:fixed;
+    left:max(10px, env(safe-area-inset-left, 10px));
+    top:calc(max(10px, env(safe-area-inset-top, 0px)) + 8px);
+    width:44px;
+    height:44px;
+    align-items:center;
+    justify-content:center;
+    z-index:10002;
+    border:0;
+    border-radius:14px;
+    background:rgba(255,255,255,.96);
+    color:#172033;
+    box-shadow:0 4px 18px rgba(0,0,0,.14);
+    font-size:24px;
+    font-weight:800;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  #vpNavBackdrop{
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:10000;
+    background:rgba(15,23,42,.28);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease;
+  }
+
+  body.vp-nav-open #vpNavBackdrop{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  nav{
+    position:fixed !important;
+    left:0 !important;
+    top:0 !important;
+    bottom:0 !important;
+    width:min(78vw, 290px) !important;
+    height:100dvh !important;
+    z-index:10001 !important;
+
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
+
+    padding:
+      calc(max(64px, env(safe-area-inset-top, 0px) + 58px))
+      12px
+      max(16px, env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px)) !important;
+
+    margin:0 !important;
+    gap:8px !important;
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+
+    transform:translateX(-105%);
+    transition:transform .22s ease;
+    box-shadow:10px 0 30px rgba(0,0,0,.16);
+
+    -ms-overflow-style:none;
+    scrollbar-width:none;
+  }
+
+  nav::-webkit-scrollbar{
+    display:none;
+  }
+
+  body.vp-nav-open nav{
+    transform:translateX(0);
+  }
+
+  nav button,
+  nav a{
+    width:100% !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:13px 14px !important;
+    font-size:15px !important;
+    line-height:1.2 !important;
+    white-space:normal !important;
+    text-align:left !important;
+    border-radius:12px !important;
+  }
+
+  main,
+  header,
+  .container,
+  .wrap,
+  .app,
+  .content{
+    max-width:100% !important;
+  }
+}
+
+
+/* v8.8 — iPhone drawer tap fix */
+@media (max-width:700px){
+  nav{
+    pointer-events:auto !important;
+    touch-action:pan-y !important;
+    -webkit-overflow-scrolling:touch;
+  }
+  nav button,
+  nav a{
+    pointer-events:auto !important;
+    touch-action:manipulation !important;
+    -webkit-tap-highlight-color:rgba(37,99,235,.12);
+    position:relative;
+    z-index:2;
+  }
+  #vpNavBackdrop{
+    z-index:10000 !important;
+  }
+  #vpMobileMenuBtn{
+    z-index:10003 !important;
+    touch-action:manipulation !important;
+  }
+}
+
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="VolleyPath">
+<link rel="apple-touch-icon" href="volleypath_icon_180.png">
+<meta name="mobile-web-app-capable" content="yes">
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./cloud-config.js?v=82"></script>
+
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brandrow">
+    <div>
+      <div class="brand">VolleyPath</div>
+      <div class="sub">Train. Study. Progress.</div>
+    </div>
+    <div class="badge">v3 · Preview</div>
+  </div>
+  <nav>
+    <button class="active" onclick="show('dashboard',this)">Dashboard</button><button class="navbtn momentum-nav" data-view="momentum" onclick="show('momentum',this)">⚡ Momentum</button>
+    <button onclick="show('calendar',this)">Calendar</button>
+    <button onclick="show('gcse',this)">GCSE</button>
+    <button onclick="show('training',this)">Training</button>
+    <button onclick="show('matches',this)">Matches</button>
+    <button onclick="show('profile',this)">Profile</button><button onclick="show('progress',this)">Progress</button><button onclick="show('account',this)">Account</button><button onclick="show('settings',this)">Settings</button>
+  </nav>
+</header>
+
+<main>
+<section id="dashboard" class="view active">
+  <div class="hero"><h1>Dashboard</h1><div class="muted" id="today"></div></div>
+  <div class="grid">
+    <div class="card accent-purple"><div class="tag">Next pathway event</div><div class="big" id="count">—</div><div class="muted" id="nextTrialLabel"></div></div>
+    <div class="card accent-blue"><div class="tag">Revision streak</div><div class="big"><span id="streak">0</span> days</div><div class="muted">Mark a revision session complete each day to build it.</div></div>
+    <div class="card accent-green"><div class="tag">Latest vertical jump</div><div class="big"><span id="latestJump">—</span></div><div class="muted" id="jumpChange">Add a measurement in Training.</div></div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <div class="row"><h3>Today's checklist</h3><button class="btn" onclick="resetTasks()">Reset</button></div>
+      <div id="tasks"></div>
+    </div>
+    <div class="card">
+      <h3>Weekly structure</h3>
+      <div class="item">Mon <b>Volleyball 20:30–22:15</b></div>
+      <div class="item">Tue <b>Football 18:30–19:30</b></div>
+      <div class="item">Wed <b>Volleyball 20:00–22:15</b></div>
+      <div class="item">Thu <b>Volleyball sometimes 19:30–21:40</b></div>
+      <div class="item">Fri <b>Main GCSE revision day</b></div>
+      <div class="item">Sat <b>Volleyball match</b></div>
+      <div class="item">Sun <b>Football match ~14:00</b></div>
+    </div>
+  </div>
+
+<div class="card" style="margin-top:16px">
+  <div style="display:flex;justify-content:space-between;gap:14px;align-items:center">
+    <div>
+      <div class="badge">⚡ NEW</div>
+      <h3 style="margin:8px 0 4px">Momentum</h3>
+      <div class="muted small">XP, levels, quests, streaks and achievements.</div>
+    </div>
+    <button class="btn primary" onclick="show('momentum',this)">Open Momentum</button>
+  </div>
+</div>
+</section>
+
+<section id="calendar" class="view">
+  <div class="controls"><button onclick="prevMonth()">←</button><h1 id="month"></h1><button onclick="nextMonth()">→</button></div>
+  <div class="row wrap" style="margin-bottom:12px">
+    <div class="muted small">Tap any date to add your own event.</div>
+    <button class="btn primary" onclick="openEventModal()">+ Add event</button>
+  </div>
+  <div class="calendar" id="cal"></div>
+<div class="grid2" style="margin-top:16px">
+  <div class="card">
+    <div class="sectionhead"><div><h3>Weekly schedule</h3><div class="muted small">Change the recurring events that appear each week.</div></div><button class="btn primary" onclick="vpAddWeekly()">+ Add</button></div>
+    <div id="vpWeeklyManager" class="vp-manager"></div>
+  </div>
+  <div class="card">
+    <div class="sectionhead"><div><h3>Custom events</h3><div class="muted small">Edit or remove events you've added to the calendar.</div></div></div>
+    <div id="vpEventManager" class="vp-manager"></div>
+  </div>
+</div>
+
+</section>
+
+<section id="gcse" class="view">
+  <div class="hero"><h1>GCSE planner</h1><div class="muted">Track what you revise instead of just counting hours.</div></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Add revision session</h3>
+      <div class="formgrid">
+        <div><label>Subject<select id="revSubject"></select></label></div>
+        <div><label>Minutes<input id="revMinutes" type="number" min="5" value="45"></label></div>
+        <div><label>Date<input id="revDate" type="date"></label></div>
+        <div><label>Type<select id="revType"><option>Active recall</option><option>Past paper</option><option>Flashcards</option><option>Practice questions</option><option>Notes / review</option></select></label></div>
+      </div>
+      <div style="margin-top:10px"><label>Topic<input id="revTopic" placeholder="e.g. Algebra, Macbeth, Cell biology"></label></div>
+      <button class="btn primary" style="margin-top:12px" onclick="addRevision()">Save session</button>
+    </div>
+    <div class="card">
+      <h3>This week's target</h3>
+      <div class="stat"><div><div class="kpi" id="weekMinutes">0 min</div><div class="muted">logged this week</div></div><div><b>Target ~6–7h</b></div></div>
+      <div class="sep"></div>
+      <div id="subjectTotals"></div>
+    </div>
+    <div class="card">
+      <h3>Suggested rotation</h3>
+      <div class="item">Mon <b>Maths / Science</b></div>
+      <div class="item">Tue <b>English / History</b></div>
+      <div class="item">Wed <b>Light review only</b></div>
+      <div class="item">Thu <b>Business / PE / Food Tech / Drama</b></div>
+      <div class="item">Fri <b>2 main subjects + past paper</b></div>
+      <div class="item">Sun <b>Weakest subject of the week</b></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Recent revision</h3><div id="revisionLog"></div></div>
+<div class="grid2" style="margin-top:16px">
+  <div class="card">
+    <h3>Your GCSE subjects</h3>
+    <div class="muted small">Add, rename or remove subjects whenever you want.</div>
+    <div class="row wrap" style="margin-top:12px">
+      <input id="vpNewSubject" placeholder="e.g. Geography" style="flex:1;min-width:170px">
+      <button class="btn primary" onclick="vpAddSubject()">+ Add</button>
+    </div>
+    <div id="vpSubjectManager" class="vp-pill-wrap"></div>
+  </div>
+  <div class="card">
+    <h3>Current + target grades</h3>
+    <div class="muted small">Track where you are and what you're aiming for.</div>
+    <div id="vpGradeManager" style="margin-top:10px"></div>
+  </div>
+</div>
+
+</section>
+
+<section id="training" class="view">
+  <div class="hero"><h1>Training tracker</h1><div class="muted">Track setter work, gym sessions and vertical jump progress.</div></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Log training</h3>
+      <div class="formgrid">
+        <div><label>Date<input type="date" id="trainDate"></label></div>
+        <div><label>Type<select id="trainType"><option>Volleyball</option><option>Setter practice</option><option>Gym</option><option>Recovery</option><option>Football</option></select></label></div>
+        <div><label>Minutes<input id="trainMinutes" type="number" min="5" value="60"></label></div>
+        <div><label>Intensity 1–10<input id="trainIntensity" type="number" min="1" max="10" value="7"></label></div>
+      </div>
+      <div style="margin-top:10px"><label>Notes<textarea id="trainNotes" placeholder="What improved? What felt difficult?"></textarea></label></div>
+      <button class="btn primary" style="margin-top:12px" onclick="addTraining()">Save training</button>
+    </div>
+    <div class="card">
+      <h3>Vertical jump</h3>
+      <div class="formgrid">
+        <div><label>Date<input type="date" id="jumpDate"></label></div>
+        <div><label>Jump (cm)<input id="jumpCm" type="number" step="0.1" min="1" placeholder="e.g. 54"></label></div>
+      </div>
+      <button class="btn primary" style="margin-top:12px" onclick="addJump()">Add measurement</button>
+      <div class="sep"></div>
+      <div id="jumpLog"></div>
+    </div>
+    <div class="card">
+      <h3>Setter priorities</h3>
+      <span class="pill">Consistency</span><span class="pill">Jump setting</span><span class="pill">Back sets</span><span class="pill">Out-of-system</span><span class="pill">Serve</span><span class="pill">Blocking</span><span class="pill">Communication</span><span class="pill">Decision-making</span>
+      <div class="sep"></div>
+      <p class="muted">Aim for quality. Your late Monday/Wednesday sessions already create a large weekly load.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Training log</h3><div id="trainingLog"></div></div>
+</section>
+
+<section id="matches" class="view">
+  <div class="hero"><h1>Match tracker</h1><div class="muted">Keep results and a few useful notes so you can see your development over the season.</div></div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Add match</h3>
+      <div class="formgrid">
+        <div><label>Date<input type="date" id="matchDate"></label></div>
+        <div><label>Opponent<input id="opponent" placeholder="Team name"></label></div>
+        <div><label>Result<input id="result" placeholder="e.g. W 3–1"></label></div>
+        <div><label>Your rating 1–10<input id="matchRating" type="number" min="1" max="10" value="7"></label></div>
+      </div>
+      <div style="margin-top:10px"><label>Notes<textarea id="matchNotes" placeholder="Best thing you did, biggest thing to improve"></textarea></label></div>
+      <button class="btn primary" style="margin-top:12px" onclick="addMatch()">Save match</button>
+    </div>
+    <div class="card">
+      <h3>Key pathway dates</h3>
+      <div id="trialList"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Match history</h3><div id="matchLog"></div></div>
+</section>
+
+<section id="profile" class="view">
+  <div class="hero"><h1>Athlete profile</h1><div class="muted">This is stored only in your browser on this device.</div></div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Profile</h3>
+      <div class="formgrid">
+        <div><label>Name<input id="pName" placeholder="Your name"></label></div>
+        <div><label>Position<input id="pPosition" value="Setter"></label></div>
+        <div><label>Current level<input id="pLevel" value="Club / regional"></label></div>
+        <div><label>Long-term goal<input id="pGoal" value="Professional volleyball"></label></div>
+      </div>
+      <div style="margin-top:10px"><label>Main strengths<textarea id="pStrengths" placeholder="e.g. communication, quick decisions"></textarea></label></div>
+      <div style="margin-top:10px"><label>Main development areas<textarea id="pImprove" placeholder="e.g. jump setting, serve pressure"></textarea></label></div>
+      <button class="btn primary" style="margin-top:12px" onclick="saveProfile()">Save profile</button>
+    </div>
+    <div class="card">
+      <h3>Pathway</h3>
+      <div class="timeline">
+        <div class="item"><b>Now</b><span class="muted">Club / regional setter</span></div>
+        <div class="item"><b>Next</b><span class="muted">Higher-level junior volleyball / pathway</span></div>
+        <div class="item"><b>Then</b><span class="muted">National pathway / senior volleyball</span></div>
+        <div class="item"><b>Long term</b><span class="muted">Senior level → higher-level opportunities</span></div>
+      </div>
+      <div class="sep"></div>
+      <button class="btn danger" onclick="clearAll()">Reset all app data</button>
+    </div>
+  </div>
+</section>
+
+<section id="settings" class="view">
+  <div class="hero"><h1>Settings</h1><div class="muted">Set VolleyPath up for your own season.</div></div>
+  <div class="grid2">
+    <div class="card">
+      <h3>App setup</h3>
+      <div class="formgrid">
+        <div><label>Sport<input id="sSport" value="Volleyball"></label></div>
+        <div><label>Position<input id="sPosition" value="Setter"></label></div>
+        <div><label>Main academic goal<input id="sAcademic" value="GCSEs"></label></div>
+        <div><label>Season goal<input id="sSeason" placeholder="e.g. Make regional squad"></label></div>
+      </div>
+      <button class="btn primary" style="margin-top:12px" onclick="saveSettings()">Save settings</button>
+    </div>
+    <div class="card">
+      <h3>Privacy</h3>
+      <p>Your logs, profile and planner entries stay on this device in this preview. There is no account, cloud sync or advertising.</p>
+      <div class="sep"></div>
+      <h3>Release roadmap</h3>
+      <div class="item"><b>v3 Preview</b><div class="muted small">Public-ready interface + onboarding</div></div>
+      <div class="item"><b>Native build</b><div class="muted small">Package for iOS / Android</div></div>
+      <div class="item"><b>Store release</b><div class="muted small">Screenshots, privacy details, testing and review</div></div>
+    </div>
+  </div>
+
+<div class="card" style="margin-top:16px">
+  <h3>App theme</h3>
+  <div class="muted small">Pick the look you want.</div>
+  <div class="vp-theme-grid">
+    <button class="vp-theme" onclick="vpSetTheme('classic')"><div class="vp-swatch" style="background:linear-gradient(90deg,#2563eb,#7c3aed)"></div><b>Classic</b></button>
+    <button class="vp-theme" onclick="vpSetTheme('green')"><div class="vp-swatch" style="background:linear-gradient(90deg,#16a34a,#22c55e)"></div><b>Performance</b></button>
+    <button class="vp-theme" onclick="vpSetTheme('sunset')"><div class="vp-swatch" style="background:linear-gradient(90deg,#f97316,#ec4899)"></div><b>Sunset</b></button>
+    <button class="vp-theme" onclick="vpSetTheme('dark')"><div class="vp-swatch" style="background:linear-gradient(90deg,#0f172a,#475569)"></div><b>Steel</b></button>
+  </div>
+</div>
+</section>
+
+
+<section id="momentum" class="view">
+  <div class="hero">
+    <h1>Momentum <span class="badge">v8.3</span></h1>
+    <div class="muted">Level up your real week.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card momentum-hero">
+      <div class="momentum-top">
+        <div>
+          <div class="badge">⚡ MOMENTUM</div>
+          <h2 id="levelTitle" style="margin:10px 0 4px">Level 1</h2>
+          <div class="muted" id="rankTitle">First Serve</div>
+        </div>
+        <div class="xp-orb"><span id="levelNum">1</span></div>
+      </div>
+
+      <div class="xp-row">
+        <span id="xpText">0 / 250 XP</span>
+        <span id="totalXpText">0 total XP</span>
+      </div>
+      <div class="xpbar"><div id="xpFill"></div></div>
+
+      <div class="momentum-stats">
+        <div><b id="streakNum">0</b><span>🔥 streak</span></div>
+        <div><b id="achCount">0</b><span>🏆 achievements</span></div>
+        <div><b id="questDoneCount">0</b><span>🎯 quests done</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Why am I doing this?</h3>
+      <textarea id="whyGoal" rows="5" placeholder="e.g. Make the pathway squad, smash my GCSEs, become a better setter..."></textarea>
+      <button class="btn primary" style="margin-top:10px" onclick="saveWhy()">Save my reason</button>
+      <div class="sep"></div>
+      <div class="muted small">This stays on your device and shows up when you need a reminder of the bigger goal.</div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <div class="sectionhead">
+        <div><h3>Daily quests</h3><div class="muted small">Refreshes each day</div></div>
+        <div class="badge" id="dailyBonusLabel">+75 bonus XP</div>
+      </div>
+      <div id="dailyQuests"></div>
+    </div>
+
+    <div class="card">
+      <div class="sectionhead">
+        <div><h3>Weekly quests</h3><div class="muted small">Bigger goals, bigger XP</div></div>
+        <div class="badge">EPIC</div>
+      </div>
+      <div id="weeklyQuests"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="sectionhead">
+      <div><h3>Achievements</h3><div class="muted small">Permanent milestones</div></div>
+      <div class="badge" id="achievementSummary">0 unlocked</div>
+    </div>
+    <div id="achievementGrid" class="achievement-grid"></div>
+  </div>
+
+  
+
+<div class="card" style="margin-top:16px">
+  <div class="sectionhead">
+    <div>
+      <h3>VolleyPath quests</h3>
+      <div class="muted small">Built-in challenges that reset daily or weekly. Your custom quests stay underneath.</div>
+    </div>
+    <div class="badge">DEFAULT</div>
+  </div>
+  <div id="vpDefaultQuestList" class="vp-default-quests"></div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h3>Create your own quests</h3>
+  <div class="muted small">Make daily or weekly challenges and choose the XP reward.</div>
+  <div class="vp-quest-builder" style="margin-top:12px">
+    <input id="vpQuestName" placeholder="e.g. 20 min setting practice">
+    <input id="vpQuestXp" type="number" min="5" max="300" value="25">
+    <select id="vpQuestType"><option value="daily">Daily</option><option value="weekly">Weekly</option></select>
+    <button class="btn primary" onclick="vpAddQuest()">Add</button>
+  </div>
+  <div id="vpCustomQuestList" class="vp-manager"></div>
+</div>
+
+
+<div class="card" style="margin-top:16px">
+  <div class="sectionhead">
+    <div>
+      <h3>Achievement roadmap</h3>
+      <div class="muted small">See exactly what you need to do for every achievement.</div>
+    </div>
+    <div class="badge" id="vpRoadmapCount">0 / 0</div>
+  </div>
+  <div id="vpAchievementRoadmap" class="vp-ach-roadmap"></div>
+</div>
+
+<div class="card" style="margin-top:16px">
+    <h3>Quick XP</h3>
+    <div class="muted small" style="margin-bottom:12px">Use these when you complete something outside the automatic logs.</div>
+    <div class="quickxp">
+      <button class="btn" onclick="awardXp(15,'10 min skill work')">🏐 10 min skill work +15</button>
+      <button class="btn" onclick="awardXp(20,'Recovery session')">🧘 Recovery +20</button>
+      <button class="btn" onclick="awardXp(25,'Focused revision')">📚 Focused revision +25</button>
+      <button class="btn" onclick="awardXp(30,'Training session')">⚡ Training +30</button>
+    </div>
+  </div>
+</section>
+
+
+<section id="progress" class="view">
+  <div class="hero"><h1>Progress</h1><div class="muted">See your sport, school and Momentum progress together.</div></div>
+  <div class="mega-grid">
+    <div class="mega-stat"><b id="vpStatXp">0</b><span>Total XP</span></div>
+    <div class="mega-stat"><b id="vpStatLevel">1</b><span>Level</span></div>
+    <div class="mega-stat"><b id="vpStatStreak">0</b><span>Day streak</span></div>
+    <div class="mega-stat"><b id="vpStatRevision">0m</b><span>Revision logged</span></div>
+    <div class="mega-stat"><b id="vpStatTraining">0</b><span>Training sessions</span></div>
+    <div class="mega-stat"><b id="vpStatQuests">0</b><span>Quests completed</span></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <div class="sectionhead"><div><h3>Personal goals</h3><div class="muted small">Sport, school or anything else.</div></div><button class="btn primary" onclick="vpAddGoal()">+ Goal</button></div>
+      <div id="vpGoalList"></div>
+    </div>
+    <div class="card">
+      <h3>Achievement shelf</h3>
+      <div class="muted small">Every badge you've unlocked.</div>
+      <div id="vpBadgeShelf" class="vp-badges"></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="account" class="view">
+  <div class="hero">
+    <h1>Account + Cloud</h1>
+    <div class="muted">Sign in anywhere and keep your VolleyPath progress with you.</div>
+  </div>
+
+  <div class="cloud-grid">
+    <div class="card">
+      <h3>VolleyPath account</h3>
+
+      <div class="cloud-status">
+        <div id="cloudDot" class="cloud-dot"></div>
+        <div>
+          <b id="cloudStatusTitle">Checking cloud setup…</b>
+          <div id="cloudStatusText" class="muted small">Please wait.</div>
+        </div>
+      </div>
+
+      <div id="cloudLoggedOut">
+        <div class="cloud-auth-form">
+          <label>Email
+            <input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com">
+          </label>
+          <label>Password
+            <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+          </label>
+        </div>
+
+        <div class="cloud-actions">
+          <button class="btn primary" onclick="cloudSignIn()">Sign in</button>
+          <button class="btn" onclick="cloudSignUp()">Create account</button>
+          <button class="btn" onclick="cloudResetPassword()">Forgot password</button>
+        </div>
+
+        <div class="cloud-note">
+          New accounts may need to confirm their email before signing in, depending on the Supabase project settings.
+        </div>
+      </div>
+
+      <div id="cloudLoggedIn" style="display:none">
+        <div class="cloud-user">
+          <div class="muted small">SIGNED IN AS</div>
+          <b id="cloudUserEmail">—</b>
+        </div>
+
+        <div class="cloud-actions">
+          <button class="btn danger" onclick="cloudSignOut()">Sign out</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Cloud sync</h3>
+      <div class="muted small">Your VolleyPath data is stored in your private account row and can be loaded onto another device.</div>
+
+      <div class="cloud-syncbox">
+        <b>Sync status</b>
+        <div id="cloudSyncMessage" class="muted small">Sign in to enable cloud sync.</div>
+        <div id="cloudLastSync" class="cloud-last"></div>
+      </div>
+
+      <div class="cloud-actions">
+        <button id="cloudSaveBtn" class="btn primary" onclick="cloudSaveNow()" disabled>Save to cloud</button>
+        <button id="cloudLoadBtn" class="btn" onclick="cloudLoadNow()" disabled>Load from cloud</button>
+      </div>
+
+      <div class="cloud-note">
+        On first sign-in, use <b>Save to cloud</b> if this device has your main progress. Use <b>Load from cloud</b> on a new phone after signing in.
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Local backup</h3>
+    <div class="muted small">You can still keep a downloadable backup as an extra safety net.</div>
+    <div class="cloud-actions">
+      <button class="btn" onclick="vpExportBackup()">Export backup</button>
+      <label class="btn" style="cursor:pointer">Import backup
+        <input type="file" accept=".json,application/json" style="display:none" onchange="vpImportBackup(event)">
+      </label>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>VolleyPath · Offline-first · Data saves locally in your browser.</footer>
+</div>
+
+
+<div class="modal" id="onboarding">
+  <div class="modalbox">
+    <div class="badge" style="display:inline-block;margin-bottom:12px">Welcome to VolleyPath</div>
+    <h1>Train. Study. Progress.</h1>
+    <p class="muted">Build a schedule around school and volleyball without losing track of either.</p>
+    <div class="formgrid">
+      <div><label>Your sport<input id="oSport" value="Volleyball"></label></div>
+      <div><label>Your position<input id="oPosition" placeholder="e.g. Setter"></label></div>
+      <div><label>School stage<select id="oSchool"><option>GCSEs</option><option>A Levels</option><option>College</option><option>University</option><option>Other</option></select></label></div>
+      <div><label>Main season goal<input id="oGoal" placeholder="e.g. Make regional squad"></label></div>
+    </div>
+    <button class="btn primary" style="width:100%;margin-top:14px" onclick="finishOnboarding()">Start my season</button>
+  </div>
+</div>
+
+<div class="modal" id="eventModal">
+  <div class="modalbox">
+    <div class="row"><h3>Add calendar event</h3><button class="btn" onclick="closeEventModal()">✕</button></div>
+    <div class="formgrid">
+      <div><label>Date<input id="eventDate" type="date"></label></div>
+      <div><label>Category<select id="eventCategory"><option value="r">GCSE</option><option value="v">Volleyball</option><option value="f">Football</option><option value="t">Trial / pathway</option><option value="g">Other</option></select></label></div>
+    </div>
+    <div style="margin-top:10px"><label>Event<input id="eventTitle" placeholder="e.g. Maths past paper"></label></div>
+    <button class="btn primary" style="margin-top:12px" onclick="addCustomEvent()">Add event</button>
+  </div>
+</div>
+
+<script>
+const vpDefaultSubjects=["Maths","English","Science","History","Food Tech","Drama","Business","PE"];
+let subjects=vpDefaultSubjects.slice();
+const $=id=>document.getElementById(id);
+const todayISO=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+$("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+["revDate","trainDate","jumpDate","matchDate"].forEach(id=>$(id).value=todayISO());
+vpRefreshSubjects();
+
+const trialDates=[
+["2026-09-19","19 Sep 2026","Pathway / trial event"],["2026-10-24","24 Oct 2026","Pathway / trial event"],
+["2026-11-21","21 Nov 2026","Pathway / trial event"],["2026-12-19","19 Dec 2026","Pathway / trial event"],
+["2027-01-09","9 Jan 2027","Pathway / trial event"],["2027-02-13","13 Feb 2027","Pathway / trial event"],
+["2027-03-06","6 Mar 2027","Pathway / trial event"],["2027-04-18","18 Apr 2027","Potential squad session"],
+["2027-04-24","24 Apr 2027","Potential squad session"],["2027-05-22","22 May 2027","Potential squad session"],
+["2027-05-29","29–31 May 2027","Nationals"]
+];
+$("trialList").innerHTML=trialDates.map(x=>`<div class="item"><b>${x[1]}</b><div class="muted">${x[2]}</div></div>`).join("");
+
+function show(id,btn){document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");if(id==="calendar"){renderCalendar();vpRenderCalendarManagers()}if(id==="gcse"){renderRevision();vpRefreshSubjects()}if(id==="training")renderTraining();if(id==="matches")renderMatches();if(id==="profile")loadProfile();if(id==="progress")vpRenderProgress();if(id==="account")vpLoadAccount();if(id==="momentum")vpRenderCustomQuests()}
+
+function get(key,def=[]){try{return JSON.parse(localStorage.getItem(key)) ?? def}catch{return def}}
+function set(key,val){localStorage.setItem(key,JSON.stringify(val))}
+
+const baseTasks=["Check homework due tomorrow","Complete planned GCSE revision","Eat and hydrate around training","Prepare kit for next session"];
+function renderTasks(){let key="vp2_tasks_"+todayISO(),saved=get(key,[]);$("tasks").innerHTML=baseTasks.map((t,i)=>`<div class="item row"><span>${t}</span><button class="check ${saved[i]?'done':''}" onclick="toggleTask(${i})">${saved[i]?'✓':''}</button></div>`).join("")}
+function toggleTask(i){let key="vp2_tasks_"+todayISO(),saved=get(key,[]);saved[i]=!saved[i];set(key,saved);renderTasks()}
+function resetTasks(){localStorage.removeItem("vp2_tasks_"+todayISO());renderTasks()}
+renderTasks();
+
+function updateTrialCount(){
+ let now=new Date();
+ let future=trialDates.slice(0,7).map(x=>[new Date(x[0]+"T09:00:00"),x]).find(x=>x[0]>=now);
+ if(!future){$("count").textContent="Trials complete";$("nextTrialLabel").textContent="Next stage: selected squad";return}
+ $("count").textContent=Math.ceil((future[0]-now)/86400000)+" days";
+ $("nextTrialLabel").textContent=future[1][1]+" · "+future[1][2];
+}
+updateTrialCount();
+
+function addRevision(){
+ let arr=get("vp2_revision");
+ let item={id:Date.now(),date:$("revDate").value,subject:$("revSubject").value,minutes:+$("revMinutes").value,type:$("revType").value,topic:$("revTopic").value||"General"};
+ arr.unshift(item);set("vp2_revision",arr);$("revTopic").value="";renderRevision();updateStreak()
+}
+function renderRevision(){
+ subjects=vpGetSubjects();vpRefreshSubjects();
+ let arr=get("vp2_revision");
+ $("revisionLog").innerHTML=arr.length?arr.slice(0,20).map(x=>`<div class="item row wrap"><div><b>${x.subject} · ${x.topic}</b><div class="muted small">${x.date} · ${x.minutes} min · ${x.type}</div></div><button class="btn danger" onclick="delItem('vp2_revision',${x.id},renderRevision)">Delete</button></div>`).join(""):`<div class="muted">No revision logged yet.</div>`;
+ let now=new Date(),monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));monday.setHours(0,0,0,0);
+ let mins=arr.filter(x=>new Date(x.date+"T12:00:00")>=monday).reduce((a,b)=>a+b.minutes,0);$("weekMinutes").textContent=mins+" min";
+ $("subjectTotals").innerHTML=subjects.map(s=>{let total=arr.filter(x=>x.subject===s).reduce((a,b)=>a+b.minutes,0);return `<div class="item row"><span>${s}</span><b>${total} min</b></div>`}).join("")
+}
+function updateStreak(){
+ let arr=get("vp2_revision"),days=[...new Set(arr.map(x=>x.date))].sort().reverse(),streak=0,d=new Date();
+ for(let i=0;i<60;i++){let iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(days.includes(iso)){streak++;d.setDate(d.getDate()-1)}else if(i===0){d.setDate(d.getDate()-1)}else break}
+ $("streak").textContent=streak
+}
+renderRevision();updateStreak();
+
+function addTraining(){
+ let arr=get("vp2_training");arr.unshift({id:Date.now(),date:$("trainDate").value,type:$("trainType").value,minutes:+$("trainMinutes").value,intensity:+$("trainIntensity").value,notes:$("trainNotes").value});set("vp2_training",arr);$("trainNotes").value="";renderTraining()
+}
+function addJump(){
+ if(!$("jumpCm").value)return;
+ let arr=get("vp2_jumps");arr.unshift({id:Date.now(),date:$("jumpDate").value,cm:+$("jumpCm").value});set("vp2_jumps",arr);$("jumpCm").value="";renderTraining();renderLatestJump()
+}
+function renderTraining(){
+ let arr=get("vp2_training");
+ $("trainingLog").innerHTML=arr.length?arr.slice(0,25).map(x=>`<div class="item row wrap"><div><b>${x.type} · ${x.minutes} min</b><div class="muted small">${x.date} · intensity ${x.intensity}/10${x.notes?" · "+x.notes:""}</div></div><button class="btn danger" onclick="delItem('vp2_training',${x.id},renderTraining)">Delete</button></div>`).join(""):`<div class="muted">No training logged yet.</div>`;
+ let jumps=get("vp2_jumps");
+ $("jumpLog").innerHTML=jumps.length?jumps.slice(0,8).map(x=>`<div class="item row"><span>${x.date}</span><b>${x.cm} cm</b></div>`).join(""):`<div class="muted">No measurements yet.</div>`;
+}
+function renderLatestJump(){
+ let j=get("vp2_jumps").slice().sort((a,b)=>b.date.localeCompare(a.date));
+ if(!j.length){$("latestJump").textContent="—";$("jumpChange").textContent="Add a measurement in Training.";return}
+ $("latestJump").textContent=j[0].cm+" cm";
+ if(j.length>1){let diff=(j[0].cm-j[1].cm).toFixed(1);$("jumpChange").textContent=(diff>=0?"+":"")+diff+" cm vs previous measurement"} else $("jumpChange").textContent="First measurement logged."
+}
+renderTraining();renderLatestJump();
+
+function addMatch(){
+ let arr=get("vp2_matches");arr.unshift({id:Date.now(),date:$("matchDate").value,opponent:$("opponent").value||"Unknown opponent",result:$("result").value||"—",rating:+$("matchRating").value,notes:$("matchNotes").value});set("vp2_matches",arr);$("opponent").value="";$("result").value="";$("matchNotes").value="";renderMatches()
+}
+function renderMatches(){
+ let arr=get("vp2_matches");
+ $("matchLog").innerHTML=arr.length?arr.map(x=>`<div class="item row wrap"><div><b>${x.date} · ${x.opponent} · ${x.result}</b><div class="muted small">Rating ${x.rating}/10${x.notes?" · "+x.notes:""}</div></div><button class="btn danger" onclick="delItem('vp2_matches',${x.id},renderMatches)">Delete</button></div>`).join(""):`<div class="muted">No matches logged yet.</div>`
+}
+renderMatches();
+
+function delItem(key,id,rerender){let arr=get(key).filter(x=>x.id!==id);set(key,arr);rerender();if(key==="vp2_revision")updateStreak();if(key==="vp2_jumps")renderLatestJump()}
+
+function saveProfile(){
+ set("vp2_profile",{name:$("pName").value,position:$("pPosition").value,level:$("pLevel").value,goal:$("pGoal").value,strengths:$("pStrengths").value,improve:$("pImprove").value});
+ alert("Profile saved.")
+}
+function loadProfile(){let p=get("vp2_profile",{});$("pName").value=p.name||"";$("pPosition").value=p.position||"Setter";$("pLevel").value=p.level||"Club / regional";$("pGoal").value=p.goal||"Professional volleyball";$("pStrengths").value=p.strengths||"";$("pImprove").value=p.improve||""}
+loadProfile();
+
+let viewDate=new Date(2026,8,1);
+const baseEvents=[
+["2026-09-19","Pathway / trial event","t"],["2026-10-24","Pathway / trial event","t"],["2026-11-21","Pathway / trial event","t"],["2026-12-19","Pathway / trial event","t"],
+["2027-01-09","Pathway / trial event","t"],["2027-02-13","Pathway / trial event","t"],["2027-03-06","Pathway / trial event","t"],["2027-04-18","Potential squad","t"],["2027-04-24","Potential squad","t"],["2027-05-22","Potential squad","t"],["2027-05-29","Nationals","g"],["2027-05-30","Nationals","g"],["2027-05-31","Nationals","g"]
+];
+function localISO(dt){return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0")}
+function renderCalendar(){
+ let y=viewDate.getFullYear(),m=viewDate.getMonth();$("month").textContent=viewDate.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+ let first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),out=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<div class="dow">${x}</div>`).join("");
+ for(let i=0;i<first;i++)out+="<div class='day'></div>";
+ let custom=get("vp2_events");
+ for(let d=1;d<=days;d++){
+   let dt=new Date(y,m,d),iso=localISO(dt),dow=dt.getDay();
+   let es=baseEvents.filter(e=>e[0]===iso).concat(custom.filter(e=>e.date===iso).map(e=>[e.date,e.title,e.category])).map(e=>`<div class="event ${e[2]}">${e[1]}</div>`).join("");
+   vpGetWeekly().filter(e=>+e.day===dow).forEach(e=>{es+=`<div class="event ${e.category||"g"}">${e.title}</div>`});
+   out+=`<div class="day" onclick="openEventModal('${iso}')"><div class="date">${d}</div>${es}</div>`;
+ }
+ $("cal").innerHTML=out;vpRenderCalendarManagers()
+}
+function prevMonth(){viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()}
+function nextMonth(){viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()}
+function openEventModal(date=""){$("eventModal").classList.add("open");$("eventDate").value=date||todayISO()}
+function closeEventModal(){$("eventModal").classList.remove("open")}
+function addCustomEvent(){
+ if(!$("eventDate").value||!$("eventTitle").value)return;
+ let arr=get("vp2_events");arr.push({id:Date.now(),date:$("eventDate").value,title:$("eventTitle").value,category:$("eventCategory").value});set("vp2_events",arr);$("eventTitle").value="";closeEventModal();renderCalendar()
+}
+renderCalendar();
+
+function clearAll(){
+ if(confirm("Reset all VolleyPath data saved in this browser?")){
+   Object.keys(localStorage).filter(k=>k.startsWith("vp2_")).forEach(k=>localStorage.removeItem(k));
+   location.reload()
+ }
+}
+
+function saveSettings(){
+  let s={sport:$("sSport").value,position:$("sPosition").value,academic:$("sAcademic").value,season:$("sSeason").value};
+  set("vp3_settings",s); alert("Settings saved.");
+}
+function loadSettings(){
+  let s=get("vp3_settings",{});
+  if($("sSport")) $("sSport").value=s.sport||"Volleyball";
+  if($("sPosition")) $("sPosition").value=s.position||"Setter";
+  if($("sAcademic")) $("sAcademic").value=s.academic||"GCSEs";
+  if($("sSeason")) $("sSeason").value=s.season||"";
+}
+function finishOnboarding(){
+  let s={sport:$("oSport").value,position:$("oPosition").value,academic:$("oSchool").value,season:$("oGoal").value};
+  set("vp3_settings",s); localStorage.setItem("vp3_onboarded","yes"); $("onboarding").classList.remove("open"); loadSettings();
+  $("pPosition").value=s.position||"Setter"; $("pGoal").value=s.season||"Improve and progress";
+}
+loadSettings();
+if(localStorage.getItem("vp3_onboarded")!=="yes") $("onboarding").classList.add("open");
+
+
+const MOM_KEY='vp_momentum_v1';
+
+function mGet(){
+  try{return JSON.parse(localStorage.getItem(MOM_KEY))||{};}catch(e){return {};}
+}
+function mSave(s){localStorage.setItem(MOM_KEY,JSON.stringify(s));}
+function isoDay(d=new Date()){return d.toISOString().slice(0,10);}
+function isoWeek(){
+  const d=new Date(); const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day);
+  const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+  const w=Math.ceil((((t-y)/86400000)+1)/7);
+  return t.getUTCFullYear()+'-W'+String(w).padStart(2,'0');
+}
+function xpNeeded(level){return 250 + (level-1)*75;}
+function rankFor(level){
+  const ranks=[
+    [1,'First Serve'],[3,'Routine Builder'],[5,'Court Scholar'],[8,'Regional Grind'],
+    [12,'Momentum Athlete'],[16,'Pathway Chaser'],[20,'Elite Habits'],[25,'Next Level']
+  ];
+  let r='First Serve'; ranks.forEach(x=>{if(level>=x[0])r=x[1]}); return r;
+}
+function normalizeMomentum(){
+  let s=mGet();
+  s.totalXp=s.totalXp||0; s.level=s.level||1; s.currentXp=s.currentXp||0;
+  s.questsDone=s.questsDone||0; s.streak=s.streak||0; s.lastActive=s.lastActive||null;
+  s.achievements=s.achievements||[]; s.daily=s.daily||{}; s.weekly=s.weekly||{};
+  s.stats=s.stats||{quick:0,revision:0,training:0,recovery:0,skill:0,perfectDays:0};
+  s.why=s.why||'';
+  // Level up loop
+  while(s.currentXp>=xpNeeded(s.level)){
+    s.currentXp-=xpNeeded(s.level); s.level++;
+  }
+  mSave(s); return s;
+}
+function toastXp(msg){
+  const x=document.createElement('div');x.className='xp-toast';x.textContent=msg;document.body.appendChild(x);
+  setTimeout(()=>x.remove(),1900);
+}
+function touchStreak(s){
+  const today=isoDay();
+  if(s.lastActive===today)return;
+  if(!s.lastActive){s.streak=1;}
+  else{
+    const a=new Date(s.lastActive+'T00:00:00'), b=new Date(today+'T00:00:00');
+    const diff=Math.round((b-a)/86400000);
+    if(diff===1)s.streak++;
+    else if(diff>1)s.streak=1;
+  }
+  s.lastActive=today;
+}
+function awardXp(amount,reason,stat){
+  let s=normalizeMomentum();
+  s.totalXp+=amount;s.currentXp+=amount;
+  if(stat && s.stats[stat]!==undefined)s.stats[stat]++;
+  touchStreak(s);
+  let oldLevel=s.level;
+  while(s.currentXp>=xpNeeded(s.level)){s.currentXp-=xpNeeded(s.level);s.level++;}
+  mSave(s);
+  toastXp('+'+amount+' XP · '+reason);
+  if(s.level>oldLevel)setTimeout(()=>toastXp('⚡ LEVEL '+s.level+' · '+rankFor(s.level)),500);
+  checkAchievements(); renderMomentum();
+}
+function saveWhy(){let s=normalizeMomentum();s.why=document.getElementById('whyGoal').value.trim();mSave(s);toastXp('Goal saved ⚡');}
+function dailyQuestDefs(){
+  return [
+    {id:'study',icon:'📚',title:'Focus block',desc:'Complete one focused revision block',xp:30},
+    {id:'move',icon:'🏐',title:'Move forward',desc:'Train, do skill work, or complete recovery',xp:35},
+    {id:'reflect',icon:'🧠',title:'One thing better',desc:'Write down one thing you improved today',xp:20}
+  ];
+}
+function weeklyQuestDefs(){
+  return [
+    {id:'consistency',icon:'🔥',title:'Consistency week',desc:'Complete 5 quests this week',xp:150,target:5},
+    {id:'balanced',icon:'⚖️',title:'Student-athlete balance',desc:'Complete both study and sport quests this week',xp:120,target:2},
+    {id:'epic',icon:'🟣',title:'EPIC: Trial Ready',desc:'Complete 8 total quests this week',xp:300,target:8}
+  ];
+}
+function ensureQuestBuckets(){
+  let s=normalizeMomentum(),d=isoDay(),w=isoWeek();
+  if(s.daily.date!==d)s.daily={date:d,done:[],bonus:false,reflection:''};
+  if(s.weekly.week!==w)s.weekly={week:w,done:[],questCount:0,bonus:false,categories:[]};
+  mSave(s);return s;
+}
+function completeDaily(id){
+  let s=ensureQuestBuckets(); if(s.daily.done.includes(id))return;
+  const q=dailyQuestDefs().find(x=>x.id===id); if(!q)return;
+  s.daily.done.push(id); s.questsDone++; s.weekly.questCount++;
+  if(id==='study'&&!s.weekly.categories.includes('study'))s.weekly.categories.push('study');
+  if(id==='move'&&!s.weekly.categories.includes('sport'))s.weekly.categories.push('sport');
+  mSave(s); awardXp(q.xp,q.title);
+  s=ensureQuestBuckets();
+  if(s.daily.done.length===dailyQuestDefs().length && !s.daily.bonus){
+    s.daily.bonus=true;s.stats.perfectDays++;mSave(s);awardXp(75,'Daily quest clear bonus');
+  }
+}
+function weeklyProgress(q,s){
+  if(q.id==='balanced')return s.weekly.categories.length;
+  return s.weekly.questCount||0;
+}
+function claimWeekly(id){
+  let s=ensureQuestBuckets(); if(s.weekly.done.includes(id))return;
+  const q=weeklyQuestDefs().find(x=>x.id===id); if(!q)return;
+  if(weeklyProgress(q,s)<q.target)return;
+  s.weekly.done.push(id);s.questsDone++;mSave(s);awardXp(q.xp,q.title);
+}
+const ACH=[
+{id:'firstxp',ico:'⚡',name:'First Step',desc:'Earn your first XP',test:s=>s.totalXp>=1},
+{id:'xp250',ico:'✨',name:'Getting Started',desc:'Earn 250 XP',test:s=>s.totalXp>=250},
+{id:'xp500',ico:'🚀',name:'Building Momentum',desc:'Earn 500 XP',test:s=>s.totalXp>=500},
+{id:'xp1000',ico:'💎',name:'Four Figures',desc:'Earn 1,000 XP',test:s=>s.totalXp>=1000,rare:true},
+{id:'xp2500',ico:'🌟',name:'Serious Progress',desc:'Earn 2,500 XP',test:s=>s.totalXp>=2500,rare:true},
+{id:'xp5000',ico:'👑',name:'Next Level',desc:'Earn 5,000 XP',test:s=>s.totalXp>=5000,rare:true},
+{id:'xp10000',ico:'💠',name:'Ten Thousand',desc:'Earn 10,000 XP',test:s=>s.totalXp>=10000,rare:true},
+{id:'lvl3',ico:'📈',name:'Routine Builder',desc:'Reach Level 3',test:s=>s.level>=3},
+{id:'lvl5',ico:'🏐',name:'Court Scholar',desc:'Reach Level 5',test:s=>s.level>=5},
+{id:'lvl8',ico:'⚡',name:'Regional Grind',desc:'Reach Level 8',test:s=>s.level>=8},
+{id:'lvl12',ico:'🟣',name:'Momentum Athlete',desc:'Reach Level 12',test:s=>s.level>=12,rare:true},
+{id:'lvl20',ico:'🏆',name:'Elite Habits',desc:'Reach Level 20',test:s=>s.level>=20,rare:true},
+{id:'lvl25',ico:'👑',name:'Level 25',desc:'Reach Level 25',test:s=>s.level>=25,rare:true},
+{id:'streak3',ico:'🔥',name:'Heating Up',desc:'Reach a 3-day streak',test:s=>s.streak>=3},
+{id:'streak7',ico:'🔥',name:'7-Day Momentum',desc:'Reach a 7-day streak',test:s=>s.streak>=7},
+{id:'streak14',ico:'🔥',name:'Unstoppable',desc:'Reach a 14-day streak',test:s=>s.streak>=14,rare:true},
+{id:'quests5',ico:'🎯',name:'Quest Starter',desc:'Complete 5 quests',test:s=>s.questsDone>=5},
+{id:'quests10',ico:'🎯',name:'Quest Hunter',desc:'Complete 10 quests',test:s=>s.questsDone>=10},
+{id:'quests25',ico:'🗺️',name:'Quest Master',desc:'Complete 25 quests',test:s=>s.questsDone>=25,rare:true},
+{id:'quests50',ico:'🏆',name:'Quest Legend',desc:'Complete 50 quests',test:s=>s.questsDone>=50,rare:true},
+{id:'perfect1',ico:'✅',name:'Perfect Day',desc:'Clear all daily quests once',test:s=>s.stats.perfectDays>=1},
+{id:'perfect3',ico:'✅',name:'Clean Sweep',desc:'Clear all daily quests 3 times',test:s=>s.stats.perfectDays>=3},
+{id:'rev1',ico:'📚',name:'Study Started',desc:'Log your first revision session',test:s=>get("vp2_revision").length>=1},
+{id:'rev5',ico:'📝',name:'Study Habit',desc:'Log 5 revision sessions',test:s=>get("vp2_revision").length>=5},
+{id:'rev10',ico:'📖',name:'Revision Machine',desc:'Log 10 revision sessions',test:s=>get("vp2_revision").length>=10},
+{id:'rev300',ico:'🧠',name:'Five-Hour Focus',desc:'Log 300 revision minutes',test:s=>get("vp2_revision").reduce((a,b)=>a+(+b.minutes||0),0)>=300},
+{id:'rev600',ico:'🎓',name:'Ten-Hour Club',desc:'Log 600 revision minutes',test:s=>get("vp2_revision").reduce((a,b)=>a+(+b.minutes||0),0)>=600,rare:true},
+{id:'train1',ico:'🏐',name:'Training Logged',desc:'Log your first training session',test:s=>get("vp2_training").length>=1},
+{id:'train5',ico:'💪',name:'Getting Reps',desc:'Log 5 training sessions',test:s=>get("vp2_training").length>=5},
+{id:'train10',ico:'⚡',name:'Ten Sessions',desc:'Log 10 training sessions',test:s=>get("vp2_training").length>=10},
+{id:'train25',ico:'🏐',name:'Court Regular',desc:'Log 25 training sessions',test:s=>get("vp2_training").length>=25,rare:true},
+{id:'match1',ico:'🏟️',name:'Game Day',desc:'Log your first match',test:s=>get("vp2_matches").length>=1},
+{id:'match5',ico:'🏟️',name:'Match Rhythm',desc:'Log 5 matches',test:s=>get("vp2_matches").length>=5},
+{id:'match10',ico:'🥇',name:'Match Tested',desc:'Log 10 matches',test:s=>get("vp2_matches").length>=10},
+{id:'jump1',ico:'⬆️',name:'Baseline Set',desc:'Log your first vertical',test:s=>get("vp2_jumps").length>=1},
+{id:'jump5',ico:'🚀',name:'Tracking the Bounce',desc:'Log 5 vertical measurements',test:s=>get("vp2_jumps").length>=5},
+{id:'event5',ico:'📅',name:'Planner',desc:'Add 5 calendar events',test:s=>get("vp2_events").length>=5},
+{id:'event10',ico:'🗓️',name:'Organised',desc:'Add 10 calendar events',test:s=>get("vp2_events").length>=10},
+{id:'subjects',ico:'🎓',name:'Made It Yours',desc:'Customise your GCSE subjects',test:s=>localStorage.getItem("vp6_subjects")!==null},
+{id:'grades3',ico:'📊',name:'Aim High',desc:'Set 3 target grades',test:s=>Object.values(vpGetGrades()).filter(x=>x.target).length>=3},
+{id:'goal1',ico:'🎯',name:'Goal Setter',desc:'Create a personal goal',test:s=>vpGetGoals().length>=1},
+{id:'goal3',ico:'🧭',name:'Big Picture',desc:'Create 3 personal goals',test:s=>vpGetGoals().length>=3},
+{id:'customquest',ico:'🛠️',name:'Quest Designer',desc:'Create your own quest',test:s=>vpGetCustomQuests().length>=1},
+{id:'weeklyedit',ico:'📆',name:'Own Your Week',desc:'Customise your weekly calendar',test:s=>localStorage.getItem("vp6_weekly")!==null}
+];
+function checkAchievements(){
+  let s=normalizeMomentum(),newOnes=[];
+  ACH.forEach(a=>{if(a.test(s)&&!s.achievements.includes(a.id)){s.achievements.push(a.id);newOnes.push(a);}});
+  mSave(s);
+  newOnes.forEach((a,i)=>setTimeout(()=>toastXp('🏆 Achievement · '+a.name),350+i*450));
+  if(typeof vpRenderProgress==='function')vpRenderProgress();
+}
+function renderMomentum(){
+  if(!document.getElementById('levelNum'))return;
+  let s=ensureQuestBuckets();checkAchievements();s=normalizeMomentum();
+  document.getElementById('levelNum').textContent=s.level;
+  document.getElementById('levelTitle').textContent='Level '+s.level;
+  document.getElementById('rankTitle').textContent=rankFor(s.level);
+  document.getElementById('xpText').textContent=s.currentXp+' / '+xpNeeded(s.level)+' XP';
+  document.getElementById('totalXpText').textContent=s.totalXp+' total XP';
+  document.getElementById('xpFill').style.width=Math.min(100,(s.currentXp/xpNeeded(s.level))*100)+'%';
+  document.getElementById('streakNum').textContent=s.streak;
+  document.getElementById('achCount').textContent=s.achievements.length;
+  document.getElementById('questDoneCount').textContent=s.questsDone;
+  document.getElementById('whyGoal').value=s.why||'';
+
+  const dq=document.getElementById('dailyQuests');dq.innerHTML='';
+  dailyQuestDefs().forEach(q=>{
+    const done=s.daily.done.includes(q.id);
+    const row=document.createElement('div');row.className='quest'+(done?' done':'');
+    row.innerHTML=`<div style="font-size:24px">${q.icon}</div><div class="quest-main"><div class="quest-title">${q.title}</div><div class="muted small">${q.desc}</div><div class="quest-reward">+${q.xp} XP</div></div><button class="btn ${done?'':'primary'}" ${done?'disabled':''} onclick="completeDaily('${q.id}')">${done?'Done ✓':'Complete'}</button>`;
+    dq.appendChild(row);
+  });
+  document.getElementById('dailyBonusLabel').textContent=s.daily.bonus?'Bonus claimed ✓':'+75 bonus XP';
+
+  const wq=document.getElementById('weeklyQuests');wq.innerHTML='';
+  weeklyQuestDefs().forEach(q=>{
+    const prog=weeklyProgress(q,s),done=s.weekly.done.includes(q.id),ready=prog>=q.target;
+    const row=document.createElement('div');row.className='quest'+(done?' done':'');
+    row.innerHTML=`<div style="font-size:24px">${q.icon}</div><div class="quest-main"><div class="quest-title">${q.title}</div><div class="muted small">${q.desc}</div><div class="quest-reward">${Math.min(prog,q.target)} / ${q.target} · +${q.xp} XP</div></div><button class="btn ${ready&&!done?'primary':''}" ${(!ready||done)?'disabled':''} onclick="claimWeekly('${q.id}')">${done?'Claimed ✓':ready?'Claim':'Locked'}</button>`;
+    wq.appendChild(row);
+  });
+
+  const ag=document.getElementById('achievementGrid');ag.innerHTML='';
+  ACH.forEach(a=>{
+    const unlocked=s.achievements.includes(a.id);
+    const el=document.createElement('div');el.className='achievement '+(unlocked?'':'locked ')+(a.rare?'rare':'');
+    el.innerHTML=`<div class="ico">${unlocked?a.ico:'🔒'}</div><div class="name">${a.name}</div><div class="desc">${a.desc}${a.rare?' · Rare':''}</div>`;
+    ag.appendChild(el);
+  });
+  document.getElementById('achievementSummary').textContent=s.achievements.length+' / '+ACH.length+' unlocked';
+}
+document.addEventListener('DOMContentLoaded',()=>{normalizeMomentum();renderMomentum();});
+
+
+(function(){
+  const oldShow = window.show;
+  window.show = function(id, el){
+    try{
+      if(typeof oldShow === 'function') oldShow(id, el);
+    }catch(e){}
+    const target=document.getElementById(id);
+    if(!target) return;
+    document.querySelectorAll('.view').forEach(v=>{
+      if(v.id===id){
+        v.style.display='';
+        v.classList.add('active');
+        v.hidden=false;
+      }else{
+        v.classList.remove('active');
+        // Respect app's normal CSS, but force-hide competing views if needed
+        if(getComputedStyle(v).display!=='none') v.style.display='none';
+      }
+    });
+    target.style.display='block';
+    target.scrollIntoView({behavior:'smooth',block:'start'});
+    if(id==='momentum' && typeof renderMomentum==='function') renderMomentum();
+  };
+})();
+
+
+// ===== VolleyPath Mega Update v6 =====
+function vpGetSubjects(){let a=get("vp6_subjects",vpDefaultSubjects);return Array.isArray(a)&&a.length?a:vpDefaultSubjects.slice()}
+function vpSetSubjects(a){set("vp6_subjects",a);subjects=a}
+function vpRefreshSubjects(){
+  subjects=vpGetSubjects();
+  const sel=$("revSubject");
+  if(sel){const old=sel.value;sel.innerHTML=subjects.map(s=>`<option>${s}</option>`).join("");if(subjects.includes(old))sel.value=old}
+  const box=$("vpSubjectManager");
+  if(box)box.innerHTML=subjects.map((s,i)=>`<span class="vp-pill"><span onclick="vpRenameSubject(${i})" style="cursor:pointer">${s}</span><button onclick="vpRemoveSubject(${i})">×</button></span>`).join("");
+  vpRenderGrades();
+}
+function vpAddSubject(){const el=$("vpNewSubject"),name=(el.value||"").trim();if(!name)return;let a=vpGetSubjects();if(a.some(x=>x.toLowerCase()===name.toLowerCase()))return alert("Already added.");a.push(name);vpSetSubjects(a);el.value="";vpRefreshSubjects();renderRevision();checkAchievements()}
+function vpRemoveSubject(i){let a=vpGetSubjects();if(a.length<=1)return alert("Keep at least one subject.");if(!confirm("Remove "+a[i]+"? Existing revision logs stay saved."))return;a.splice(i,1);vpSetSubjects(a);vpRefreshSubjects();renderRevision();checkAchievements()}
+function vpRenameSubject(i){let a=vpGetSubjects(),old=a[i],n=prompt("Rename subject",old);if(!n||!n.trim())return;n=n.trim();if(a.some((x,j)=>j!==i&&x.toLowerCase()===n.toLowerCase()))return alert("That subject already exists.");a[i]=n;vpSetSubjects(a);let logs=get("vp2_revision");logs.forEach(x=>{if(x.subject===old)x.subject=n});set("vp2_revision",logs);vpRefreshSubjects();renderRevision()}
+
+function vpGetGrades(){return get("vp6_grades",{})}
+function vpSaveGrade(s,k,v){let g=vpGetGrades();g[s]=g[s]||{};g[s][k]=v;set("vp6_grades",g);vpRenderGrades();checkAchievements()}
+function vpRenderGrades(){const box=$("vpGradeManager");if(!box)return;const g=vpGetGrades();box.innerHTML=vpGetSubjects().map(s=>`<div class="vp-grade"><b>${s}</b><select onchange="vpSaveGrade('${s.replaceAll("'","\\'")}','current',this.value)"><option value="">Current</option>${[1,2,3,4,5,6,7,8,9].map(x=>`<option ${String(g[s]?.current)===String(x)?'selected':''}>${x}</option>`).join("")}</select><select onchange="vpSaveGrade('${s.replaceAll("'","\\'")}','target',this.value)"><option value="">Target</option>${[1,2,3,4,5,6,7,8,9].map(x=>`<option ${String(g[s]?.target)===String(x)?'selected':''}>${x}</option>`).join("")}</select></div>`).join("")}
+
+const vpDefaultWeekly=[
+{id:"m",day:1,title:"🏐 Volleyball 20:30–22:15",category:"v"},
+{id:"tu",day:2,title:"⚽ Football 18:30–19:30",category:"f"},
+{id:"w",day:3,title:"🏐 Volleyball 20:00–22:15",category:"v"},
+{id:"th",day:4,title:"🏐 Volleyball sometimes 19:30–21:40",category:"v"},
+{id:"fr",day:5,title:"📚 Main revision day",category:"r"},
+{id:"sa",day:6,title:"🏐 Match",category:"v"},
+{id:"su",day:0,title:"⚽ Match ~14:00",category:"f"}];
+function vpGetWeekly(){let a=get("vp6_weekly",vpDefaultWeekly);return Array.isArray(a)?a:vpDefaultWeekly.slice()}
+function vpAddWeekly(){let d=prompt("Day number: Sun 0, Mon 1, Tue 2, Wed 3, Thu 4, Fri 5, Sat 6","1");if(d===null||isNaN(+d)||+d<0||+d>6)return;let t=prompt("What happens every week?","🏐 Training 18:00–20:00");if(!t)return;let c=prompt("Category: v volleyball, f football, r revision, t trial, g other","v")||"g";let a=vpGetWeekly();a.push({id:"w"+Date.now(),day:+d,title:t,category:c});set("vp6_weekly",a);renderCalendar();checkAchievements()}
+function vpEditWeekly(id){let a=vpGetWeekly(),e=a.find(x=>String(x.id)===String(id));if(!e)return;let d=prompt("Day number 0–6",e.day);if(d===null||isNaN(+d)||+d<0||+d>6)return;let t=prompt("Event",e.title);if(!t)return;e.day=+d;e.title=t;set("vp6_weekly",a);renderCalendar();checkAchievements()}
+function vpDeleteWeekly(id){if(!confirm("Remove this recurring event?"))return;set("vp6_weekly",vpGetWeekly().filter(x=>String(x.id)!==String(id)));renderCalendar()}
+function vpRenderCalendarManagers(){const w=$("vpWeeklyManager"),e=$("vpEventManager");const names=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];if(w)w.innerHTML=vpGetWeekly().map(x=>`<div class="vp-manage-row"><div><b>${names[x.day]}</b><div class="muted small">${x.title}</div></div><div class="row"><button class="btn" onclick="vpEditWeekly('${x.id}')">Edit</button><button class="btn danger" onclick="vpDeleteWeekly('${x.id}')">×</button></div></div>`).join("");if(e){let a=get("vp2_events");e.innerHTML=a.length?a.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<div class="vp-manage-row"><div><b>${x.title}</b><div class="muted small">${x.date}</div></div><div class="row"><button class="btn" onclick="vpEditEvent('${x.id}')">Edit</button><button class="btn danger" onclick="vpDeleteEvent('${x.id}')">×</button></div></div>`).join(""):`<div class="muted small">No custom events yet.</div>`}}
+function vpEditEvent(id){let a=get("vp2_events"),x=a.find(q=>String(q.id)===String(id));if(!x)return;let d=prompt("Date YYYY-MM-DD",x.date);if(!d)return;let t=prompt("Event name",x.title);if(!t)return;x.date=d;x.title=t;set("vp2_events",a);renderCalendar()}
+function vpDeleteEvent(id){if(!confirm("Delete this event?"))return;set("vp2_events",get("vp2_events").filter(x=>String(x.id)!==String(id)));renderCalendar()}
+
+function vpGetGoals(){return get("vp6_goals",[])}
+function vpAddGoal(){let title=prompt("Goal","Improve vertical");if(!title)return;let target=Number(prompt("Target amount","10"));if(!target||target<1)return;let unit=prompt("Unit","cm")||"";let a=vpGetGoals();a.push({id:Date.now(),title,target,current:0,unit});set("vp6_goals",a);vpRenderProgress();checkAchievements()}
+function vpUpdateGoal(id){let a=vpGetGoals(),g=a.find(x=>String(x.id)===String(id));if(!g)return;let n=Number(prompt("Current progress",g.current));if(isNaN(n))return;let before=g.current;g.current=n;set("vp6_goals",a);vpRenderProgress();if(before<g.target&&n>=g.target)awardXp(100,"Goal completed")}
+function vpDeleteGoal(id){if(!confirm("Delete this goal?"))return;set("vp6_goals",vpGetGoals().filter(x=>String(x.id)!==String(id)));vpRenderProgress()}
+function vpRenderProgress(){if(!$("vpStatXp"))return;let s=normalizeMomentum();$("vpStatXp").textContent=s.totalXp||0;$("vpStatLevel").textContent=s.level||1;$("vpStatStreak").textContent=s.streak||0;$("vpStatQuests").textContent=s.questsDone||0;$("vpStatRevision").textContent=get("vp2_revision").reduce((a,b)=>a+(+b.minutes||0),0)+"m";$("vpStatTraining").textContent=get("vp2_training").length;let gl=vpGetGoals();$("vpGoalList").innerHTML=gl.length?gl.map(g=>{let p=Math.min(100,Math.max(0,(g.current/g.target)*100));return `<div class="vp-goal"><div class="row"><div><b>${g.title}</b><div class="muted small">${g.current} / ${g.target} ${g.unit}</div></div><div class="row"><button class="btn" onclick="vpUpdateGoal('${g.id}')">Update</button><button class="btn danger" onclick="vpDeleteGoal('${g.id}')">×</button></div></div><div class="vp-progress"><div style="width:${p}%"></div></div></div>`}).join(""):`<div class="muted">No goals yet.</div>`;let unlocked=ACH.filter(a=>s.achievements.includes(a.id));$("vpBadgeShelf").innerHTML=unlocked.length?unlocked.map(a=>`<div class="vp-badge"><div class="i">${a.ico}</div><div class="n">${a.name}</div></div>`).join(""):`<div class="muted">Unlock achievements to fill your shelf.</div>`}
+
+function vpGetCustomQuests(){return get("vp6_custom_quests",[])}
+function vpAddQuest(){let n=($("vpQuestName").value||"").trim(),xp=Math.max(5,Math.min(300,Number($("vpQuestXp").value)||25)),type=$("vpQuestType").value;if(!n)return;let a=vpGetCustomQuests();a.push({id:Date.now(),name:n,xp,type,lastDone:""});set("vp6_custom_quests",a);$("vpQuestName").value="";vpRenderCustomQuests();checkAchievements()}
+function vpCompleteQuest(id){let a=vpGetCustomQuests(),q=a.find(x=>String(x.id)===String(id));if(!q)return;let key=q.type==="daily"?isoDay():isoWeek();if(q.lastDone===key)return;q.lastDone=key;set("vp6_custom_quests",a);let s=normalizeMomentum();s.questsDone++;mSave(s);awardXp(q.xp,q.name);vpRenderCustomQuests()}
+function vpDeleteQuest(id){set("vp6_custom_quests",vpGetCustomQuests().filter(x=>String(x.id)!==String(id)));vpRenderCustomQuests()}
+function vpRenderCustomQuests(){let box=$("vpCustomQuestList");if(!box)return;let d=isoDay(),w=isoWeek();box.innerHTML=vpGetCustomQuests().map(q=>{let done=q.lastDone===(q.type==="daily"?d:w);return `<div class="vp-manage-row"><div><b>${q.name}</b><div class="muted small">${q.type} · +${q.xp} XP</div></div><div class="row"><button class="btn ${done?'':'primary'}" ${done?'disabled':''} onclick="vpCompleteQuest('${q.id}')">${done?'Done ✓':'Complete'}</button><button class="btn danger" onclick="vpDeleteQuest('${q.id}')">×</button></div></div>`}).join("")||`<div class="muted small">No custom quests yet.</div>`}
+
+function vpSaveEmail(){let e=($("vpAccountEmail").value||"").trim();if(e&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return alert("Enter a valid email.");set("vp6_account",{email:e});alert("Saved on this device.")}
+function vpLoadAccount(){let a=get("vp6_account",{});if($("vpAccountEmail"))$("vpAccountEmail").value=a.email||""}
+function vpExportBackup(){let out={version:6,created:new Date().toISOString(),storage:{}};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.startsWith("vp"))out.storage[k]=localStorage.getItem(k)}let b=new Blob([JSON.stringify(out,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="VolleyPath-backup-"+todayISO()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function vpImportBackup(ev){let f=ev.target.files&&ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.storage)throw 0;if(!confirm("Import this backup and replace matching VolleyPath data?"))return;Object.entries(d.storage).forEach(([k,v])=>{if(k.startsWith("vp"))localStorage.setItem(k,v)});alert("Imported. Reloading.");location.reload()}catch{alert("That is not a valid VolleyPath backup.")}};r.readAsText(f)}
+
+function vpSetTheme(t){localStorage.setItem("vp6_theme",t);vpApplyTheme()}
+function vpApplyTheme(){let t=localStorage.getItem("vp6_theme")||"classic",r=document.documentElement;if(t==="green"){r.style.setProperty("--brand","#16a34a")}else if(t==="sunset"){r.style.setProperty("--brand","#f97316")}else if(t==="dark"){r.style.setProperty("--brand","#334155")}else{r.style.setProperty("--brand","#2563eb")}}
+
+document.addEventListener("DOMContentLoaded",()=>{vpApplyTheme();vpRefreshSubjects();vpRenderCalendarManagers();vpRenderCustomQuests();vpRenderProgress();});
+
+
+// ===== v7 Default Quests + Achievement Roadmap =====
+const VP_BUILTIN_QUESTS = [
+  {id:"dq_revision",type:"daily",icon:"📚",name:"Focus Block",desc:"Log at least 30 minutes of revision today",xp:35},
+  {id:"dq_training",type:"daily",icon:"🏐",name:"Get Better",desc:"Log a training session or complete skill work",xp:40},
+  {id:"dq_recovery",type:"daily",icon:"🧘",name:"Recovery Matters",desc:"Complete some mobility, stretching or recovery",xp:20},
+  {id:"dq_reflect",type:"daily",icon:"🧠",name:"One Thing Better",desc:"Complete the quest after reflecting on one thing you improved",xp:20},
+  {id:"wq_three",type:"weekly",icon:"🔥",name:"Three Good Days",desc:"Complete this after 3 productive training/study days this week",xp:120},
+  {id:"wq_balance",type:"weekly",icon:"⚖️",name:"Student Athlete",desc:"Complete both meaningful revision and sport work this week",xp:150},
+  {id:"wq_sessions",type:"weekly",icon:"🏆",name:"Five Sessions",desc:"Complete 5 useful sessions across training, revision or recovery",xp:180},
+  {id:"wq_epic",type:"weekly",icon:"🟣",name:"Epic Week",desc:"Have a week you're genuinely proud of",xp:300}
+];
+
+function vpBuiltinQuestState(){return get("vp7_builtin_quests",{})}
+function vpQuestPeriod(q){return q.type==="daily"?isoDay():isoWeek()}
+function vpCompleteBuiltinQuest(id){
+  const q=VP_BUILTIN_QUESTS.find(x=>x.id===id);if(!q)return;
+  let st=vpBuiltinQuestState(),period=vpQuestPeriod(q);
+  if(st[id]===period)return;
+  st[id]=period;set("vp7_builtin_quests",st);
+  let s=normalizeMomentum();s.questsDone=(s.questsDone||0)+1;mSave(s);
+  awardXp(q.xp,q.name);
+  vpRenderDefaultQuests();
+  checkAchievements();
+}
+function vpRenderDefaultQuests(){
+  const box=$("vpDefaultQuestList");if(!box)return;
+  let st=vpBuiltinQuestState();
+  box.innerHTML=VP_BUILTIN_QUESTS.map(q=>{
+    const done=st[q.id]===vpQuestPeriod(q);
+    return `<div class="vp-default-quest ${done?'done':''}">
+      <div class="top">
+        <div class="row" style="align-items:flex-start">
+          <div class="icon">${q.icon}</div>
+          <div>
+            <b>${q.name}</b>
+            <div class="muted small">${q.desc}</div>
+            <div class="reward">${q.type.toUpperCase()} · +${q.xp} XP</div>
+          </div>
+        </div>
+        <button class="btn ${done?'':'primary'}" ${done?'disabled':''} onclick="vpCompleteBuiltinQuest('${q.id}')">${done?'Done ✓':'Complete'}</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function vpAchievementProgress(a,s){
+  // Returns [current,target,label]. Unknown/custom conditions still show description.
+  const rev=get("vp2_revision"),train=get("vp2_training"),matches=get("vp2_matches"),jumps=get("vp2_jumps"),events=get("vp2_events");
+  const revMins=rev.reduce((x,y)=>x+(+y.minutes||0),0);
+  const maps={
+    firstxp:[s.totalXp,1],xp250:[s.totalXp,250],xp500:[s.totalXp,500],xp1000:[s.totalXp,1000],xp2500:[s.totalXp,2500],xp5000:[s.totalXp,5000],xp10000:[s.totalXp,10000],
+    lvl3:[s.level,3],lvl5:[s.level,5],lvl8:[s.level,8],lvl12:[s.level,12],lvl20:[s.level,20],lvl25:[s.level,25],
+    streak3:[s.streak,3],streak7:[s.streak,7],streak14:[s.streak,14],
+    quests5:[s.questsDone,5],quests10:[s.questsDone,10],quests25:[s.questsDone,25],quests50:[s.questsDone,50],
+    perfect1:[s.stats?.perfectDays||0,1],perfect3:[s.stats?.perfectDays||0,3],
+    rev1:[rev.length,1],rev5:[rev.length,5],rev10:[rev.length,10],rev300:[revMins,300],rev600:[revMins,600],
+    train1:[train.length,1],train5:[train.length,5],train10:[train.length,10],train25:[train.length,25],
+    match1:[matches.length,1],match5:[matches.length,5],match10:[matches.length,10],
+    jump1:[jumps.length,1],jump5:[jumps.length,5],event5:[events.length,5],event10:[events.length,10],
+    grades3:[Object.values(vpGetGrades()).filter(x=>x.target).length,3],
+    goal1:[vpGetGoals().length,1],goal3:[vpGetGoals().length,3],
+    customquest:[vpGetCustomQuests().length,1]
+  };
+  if(maps[a.id])return maps[a.id];
+  if(a.id==="subjects")return [localStorage.getItem("vp6_subjects")!==null?1:0,1];
+  if(a.id==="weeklyedit")return [localStorage.getItem("vp6_weekly")!==null?1:0,1];
+  return null;
+}
+
+function vpRenderAchievementRoadmap(){
+  const box=$("vpAchievementRoadmap");if(!box)return;
+  let s=normalizeMomentum(),unlocked=new Set(s.achievements||[]);
+  $("vpRoadmapCount").textContent=unlocked.size+" / "+ACH.length;
+  box.innerHTML=ACH.map(a=>{
+    const yes=unlocked.has(a.id),p=vpAchievementProgress(a,s);
+    let prog="";
+    if(p){
+      const current=Math.max(0,Number(p[0])||0),target=Math.max(1,Number(p[1])||1),pct=Math.min(100,current/target*100);
+      prog=`<div class="vp-ach-status">${yes?'UNLOCKED ✓':`${Math.min(current,target)} / ${target}`}</div><div class="vp-mini-progress"><div style="width:${pct}%"></div></div>`;
+    }else{
+      prog=`<div class="vp-ach-status">${yes?'UNLOCKED ✓':'LOCKED'}</div>`;
+    }
+    return `<div class="vp-ach-item ${yes?'unlocked':''} ${a.rare?'rare':''}">
+      <div class="vp-ach-head">
+        <div class="vp-ach-icon">${yes?a.ico:'🔒'}</div>
+        <div class="vp-ach-body">
+          <div class="vp-ach-name">${a.name}${a.rare?' · Rare':''}</div>
+          <div class="vp-ach-need">${a.desc}</div>
+          ${prog}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// Keep roadmap/default quests fresh whenever Momentum renders.
+const vpOldRenderMomentum = typeof renderMomentum==="function" ? renderMomentum : null;
+if(vpOldRenderMomentum){
+  renderMomentum=function(){
+    vpOldRenderMomentum();
+    vpRenderDefaultQuests();
+    vpRenderAchievementRoadmap();
+  }
+}
+document.addEventListener("DOMContentLoaded",()=>{vpRenderDefaultQuests();vpRenderAchievementRoadmap();});
+
+
+// ===== VolleyPath v8: Supabase Accounts + Cloud Sync =====
+let vpSupabase = null;
+let vpCloudUser = null;
+let vpCloudReady = false;
+
+function cloudConfigValid(){
+  return window.VOLLEYPATH_CLOUD &&
+    typeof window.VOLLEYPATH_CLOUD.url === "string" &&
+    typeof window.VOLLEYPATH_CLOUD.publishableKey === "string" &&
+    !window.VOLLEYPATH_CLOUD.url.includes("YOUR_") &&
+    !window.VOLLEYPATH_CLOUD.publishableKey.includes("YOUR_") &&
+    window.VOLLEYPATH_CLOUD.url.startsWith("https://");
+}
+
+function cloudSetStatus(kind,title,text){
+  const dot=$("cloudDot"),t=$("cloudStatusTitle"),x=$("cloudStatusText");
+  if(dot){dot.className="cloud-dot"+(kind==="on"?" on":kind==="warn"?" warn":"")}
+  if(t)t.textContent=title;
+  if(x)x.textContent=text;
+}
+
+function cloudSetSyncMessage(msg){
+  if($("cloudSyncMessage"))$("cloudSyncMessage").textContent=msg;
+}
+
+function cloudCollectData(){
+  const storage={};
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k && k.startsWith("vp")){
+      storage[k]=localStorage.getItem(k);
+    }
+  }
+  return {
+    version:8,
+    saved_at:new Date().toISOString(),
+    storage
+  };
+}
+
+function cloudApplyData(payload){
+  if(!payload || typeof payload!=="object" || !payload.storage)throw new Error("Cloud data is invalid.");
+  Object.entries(payload.storage).forEach(([k,v])=>{
+    if(k.startsWith("vp"))localStorage.setItem(k,v);
+  });
+}
+
+async function cloudInit(){
+  if(!cloudConfigValid()){
+    cloudSetStatus("warn","Cloud setup needed","Add your Supabase URL and publishable key to cloud-config.js.");
+    cloudSetSyncMessage("Cloud is not connected yet.");
+    return;
+  }
+
+  try{
+    vpSupabase = window.supabase.createClient(
+      window.VOLLEYPATH_CLOUD.url,
+      window.VOLLEYPATH_CLOUD.publishableKey,
+      { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } }
+    );
+    vpCloudReady=true;
+
+    const { data:{ session } } = await vpSupabase.auth.getSession();
+    vpCloudUser = session?.user || null;
+    cloudRenderAuth();
+
+    vpSupabase.auth.onAuthStateChange((_event,session)=>{
+      vpCloudUser=session?.user||null;
+      cloudRenderAuth();
+    });
+  }catch(e){
+    console.error(e);
+    cloudSetStatus("warn","Cloud error","Could not connect to the account service.");
+    cloudSetSyncMessage(e.message||"Cloud connection failed.");
+  }
+}
+
+function cloudRenderAuth(){
+  const logged=!!vpCloudUser;
+  if($("cloudLoggedOut"))$("cloudLoggedOut").style.display=logged?"none":"block";
+  if($("cloudLoggedIn"))$("cloudLoggedIn").style.display=logged?"block":"none";
+  if($("cloudSaveBtn"))$("cloudSaveBtn").disabled=!logged;
+  if($("cloudLoadBtn"))$("cloudLoadBtn").disabled=!logged;
+
+  if(logged){
+    $("cloudUserEmail").textContent=vpCloudUser.email||"Signed in";
+    cloudSetStatus("on","Cloud connected","Your account is signed in.");
+    cloudSetSyncMessage("Ready to save or load your progress.");
+    const last=localStorage.getItem("vp8_last_cloud_sync");
+    if(last && $("cloudLastSync"))$("cloudLastSync").textContent="Last sync: "+new Date(last).toLocaleString();
+  }else if(vpCloudReady){
+    cloudSetStatus("","Not signed in","Create an account or sign in to enable cloud sync.");
+    cloudSetSyncMessage("Sign in to enable cloud sync.");
+    if($("cloudLastSync"))$("cloudLastSync").textContent="";
+  }
+}
+
+async function cloudSignUp(){
+  if(!vpSupabase)return alert("Cloud is not configured yet.");
+  const email=($("cloudEmail").value||"").trim();
+  const password=$("cloudPassword").value||"";
+  if(!email || !password)return alert("Enter an email and password.");
+  if(password.length<6)return alert("Use a password with at least 6 characters.");
+
+  cloudSetSyncMessage("Creating account…");
+  const {data,error}=await vpSupabase.auth.signUp({
+    email,password,
+    options:{ emailRedirectTo:location.origin+location.pathname }
+  });
+  if(error){cloudSetSyncMessage(error.message);return alert(error.message)}
+  if(data.session){
+    cloudSetSyncMessage("Account created and signed in.");
+  }else{
+    cloudSetSyncMessage("Account created. Check your email to confirm it, then sign in.");
+    alert("Account created. Check your email for the confirmation link.");
+  }
+}
+
+async function cloudSignIn(){
+  if(!vpSupabase)return alert("Cloud is not configured yet.");
+  const email=($("cloudEmail").value||"").trim();
+  const password=$("cloudPassword").value||"";
+  if(!email || !password)return alert("Enter your email and password.");
+
+  cloudSetSyncMessage("Signing in…");
+  const {error}=await vpSupabase.auth.signInWithPassword({email,password});
+  if(error){cloudSetSyncMessage(error.message);return alert(error.message)}
+  cloudSetSyncMessage("Signed in. Choose Save to cloud or Load from cloud.");
+}
+
+async function cloudSignOut(){
+  if(!vpSupabase)return;
+  await vpSupabase.auth.signOut();
+  vpCloudUser=null;
+  cloudRenderAuth();
+}
+
+async function cloudResetPassword(){
+  if(!vpSupabase)return alert("Cloud is not configured yet.");
+  const email=($("cloudEmail").value||"").trim();
+  if(!email)return alert("Enter your email first.");
+  const {error}=await vpSupabase.auth.resetPasswordForEmail(email,{
+    redirectTo:location.origin+location.pathname
+  });
+  if(error)return alert(error.message);
+  alert("Password reset email sent.");
+}
+
+async function cloudSaveNow(){
+  if(!vpSupabase || !vpCloudUser)return alert("Sign in first.");
+  cloudSetSyncMessage("Saving to cloud…");
+
+  const payload=cloudCollectData();
+  const {error}=await vpSupabase
+    .from("user_data")
+    .upsert({
+      user_id:vpCloudUser.id,
+      data:payload,
+      updated_at:new Date().toISOString()
+    },{onConflict:"user_id"});
+
+  if(error){
+    console.error(error);
+    cloudSetSyncMessage("Save failed: "+error.message);
+    return alert("Cloud save failed: "+error.message);
+  }
+
+  const now=new Date().toISOString();
+  localStorage.setItem("vp8_last_cloud_sync",now);
+  cloudSetSyncMessage("Saved to cloud ✓");
+  if($("cloudLastSync"))$("cloudLastSync").textContent="Last sync: "+new Date(now).toLocaleString();
+}
+
+async function cloudLoadNow(){
+  if(!vpSupabase || !vpCloudUser)return alert("Sign in first.");
+
+  const okay=confirm("Load your cloud progress onto this device? Matching VolleyPath data on this device will be replaced.");
+  if(!okay)return;
+
+  cloudSetSyncMessage("Loading from cloud…");
+  const {data,error}=await vpSupabase
+    .from("user_data")
+    .select("data,updated_at")
+    .eq("user_id",vpCloudUser.id)
+    .maybeSingle();
+
+  if(error){
+    console.error(error);
+    cloudSetSyncMessage("Load failed: "+error.message);
+    return alert("Cloud load failed: "+error.message);
+  }
+  if(!data){
+    cloudSetSyncMessage("No cloud save exists yet.");
+    return alert("No cloud save exists yet. Use Save to cloud on the device with your main progress.");
+  }
+
+  try{
+    cloudApplyData(data.data);
+    localStorage.setItem("vp8_last_cloud_sync",new Date().toISOString());
+    alert("Cloud progress loaded. VolleyPath will reload.");
+    location.reload();
+  }catch(e){
+    cloudSetSyncMessage("Could not apply cloud data.");
+    alert(e.message||"Cloud data could not be loaded.");
+  }
+}
+
+// Optional gentle autosave: after the user changes local VolleyPath data,
+// wait a few seconds, then save if signed in.
+let vpCloudAutoTimer=null;
+const vpOriginalSet = typeof set==="function" ? set : null;
+if(vpOriginalSet){
+  set=function(key,val){
+    vpOriginalSet(key,val);
+    if(vpCloudUser && key && key.startsWith("vp") && key!=="vp8_last_cloud_sync"){
+      clearTimeout(vpCloudAutoTimer);
+      vpCloudAutoTimer=setTimeout(()=>cloudSaveNow(),5000);
+    }
+  }
+}
+
+document.addEventListener("DOMContentLoaded",cloudInit);
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+
+<script>
+// ===== v8.1 display fix: quests + achievements =====
+function vpForceMomentumContent(){
+  try{
+    if(typeof renderMomentum==="function")renderMomentum();
+  }catch(e){console.error("renderMomentum",e)}
+  try{
+    if(typeof vpRenderDefaultQuests==="function")vpRenderDefaultQuests();
+  }catch(e){console.error("vpRenderDefaultQuests",e)}
+  try{
+    if(typeof vpRenderCustomQuests==="function")vpRenderCustomQuests();
+  }catch(e){console.error("vpRenderCustomQuests",e)}
+  try{
+    if(typeof vpRenderAchievementRoadmap==="function")vpRenderAchievementRoadmap();
+  }catch(e){console.error("vpRenderAchievementRoadmap",e)}
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  setTimeout(vpForceMomentumContent,50);
+  setTimeout(vpForceMomentumContent,400);
+});
+
+// Re-wrap show after everything is defined so opening Momentum always refreshes all content.
+const vpShowOriginal_v81 = typeof show==="function" ? show : null;
+if(vpShowOriginal_v81){
+  show=function(id,btn){
+    vpShowOriginal_v81(id,btn);
+    if(id==="momentum")setTimeout(vpForceMomentumContent,0);
+  }
+}
+</script>
+<script>
+setTimeout(()=>{
+  const dq=document.getElementById("vpDefaultQuestList");
+  if(dq && !dq.children.length && typeof VP_BUILTIN_QUESTS!=="undefined"){
+    vpRenderDefaultQuests();
+  }
+  const ar=document.getElementById("vpAchievementRoadmap");
+  if(ar && !ar.children.length && typeof ACH!=="undefined"){
+    vpRenderAchievementRoadmap();
+  }
+},1000);
+</script>
+
+<script>
+// ===== VolleyPath v8.2 HARD RENDER FIX =====
+// This renderer is deliberately independent from the older Momentum render chain.
+
+(function(){
+  const DEFAULT_DAILY = [
+    {id:"study",icon:"📚",title:"Focus Block",desc:"Complete one focused revision block",xp:30},
+    {id:"move",icon:"🏐",title:"Move Forward",desc:"Train, do skill work, or complete recovery",xp:35},
+    {id:"reflect",icon:"🧠",title:"One Thing Better",desc:"Reflect on one thing you improved today",xp:20}
+  ];
+  const DEFAULT_WEEKLY = [
+    {id:"consistency",icon:"🔥",title:"Consistency Week",desc:"Complete 5 quests this week",xp:150,target:5},
+    {id:"balanced",icon:"⚖️",title:"Student-Athlete Balance",desc:"Complete both study and sport quests this week",xp:120,target:2},
+    {id:"epic",icon:"🟣",title:"EPIC: Trial Ready",desc:"Complete 8 total quests this week",xp:300,target:8}
+  ];
+  const EXTRA_DEFAULT = [
+    {id:"dq_revision",type:"daily",icon:"📚",name:"30-Minute Focus",desc:"Get at least 30 minutes of useful revision done",xp:35},
+    {id:"dq_training",type:"daily",icon:"🏐",name:"Get Better",desc:"Complete a training or skill session",xp:40},
+    {id:"dq_recovery",type:"daily",icon:"🧘",name:"Recovery Matters",desc:"Do mobility, stretching or recovery",xp:20},
+    {id:"dq_reflect",type:"daily",icon:"🧠",name:"Daily Reflection",desc:"Think about one thing you improved today",xp:20},
+    {id:"wq_three",type:"weekly",icon:"🔥",name:"Three Good Days",desc:"Have 3 productive training/study days this week",xp:120},
+    {id:"wq_balance",type:"weekly",icon:"⚖️",name:"Student Athlete",desc:"Do meaningful school and sport work this week",xp:150},
+    {id:"wq_sessions",type:"weekly",icon:"🏆",name:"Five Useful Sessions",desc:"Complete 5 useful sessions this week",xp:180},
+    {id:"wq_epic",type:"weekly",icon:"🟣",name:"Epic Week",desc:"Complete a week you're genuinely proud of",xp:300}
+  ];
+
+  const ROADMAP = [
+    ["firstxp","⚡","First Step","Earn your first XP","xp",1],
+    ["xp250","✨","Getting Started","Earn 250 total XP","xp",250],
+    ["xp500","🚀","Building Momentum","Earn 500 total XP","xp",500],
+    ["xp1000","💎","Four Figures","Earn 1,000 total XP","xp",1000,true],
+    ["xp2500","🌟","Serious Progress","Earn 2,500 total XP","xp",2500,true],
+    ["xp5000","👑","Next Level","Earn 5,000 total XP","xp",5000,true],
+    ["xp10000","💠","Ten Thousand","Earn 10,000 total XP","xp",10000,true],
+    ["lvl3","📈","Routine Builder","Reach Level 3","level",3],
+    ["lvl5","🏐","Court Scholar","Reach Level 5","level",5],
+    ["lvl8","⚡","Regional Grind","Reach Level 8","level",8],
+    ["lvl12","🟣","Momentum Athlete","Reach Level 12","level",12,true],
+    ["lvl20","🏆","Elite Habits","Reach Level 20","level",20,true],
+    ["lvl25","👑","Level 25","Reach Level 25","level",25,true],
+    ["streak3","🔥","Heating Up","Reach a 3-day streak","streak",3],
+    ["streak7","🔥","7-Day Momentum","Reach a 7-day streak","streak",7],
+    ["streak14","🔥","Unstoppable","Reach a 14-day streak","streak",14,true],
+    ["quests5","🎯","Quest Starter","Complete 5 quests","quests",5],
+    ["quests10","🎯","Quest Hunter","Complete 10 quests","quests",10],
+    ["quests25","🗺️","Quest Master","Complete 25 quests","quests",25,true],
+    ["quests50","🏆","Quest Legend","Complete 50 quests","quests",50,true],
+    ["rev1","📚","Study Started","Log your first revision session","revisionSessions",1],
+    ["rev5","📝","Study Habit","Log 5 revision sessions","revisionSessions",5],
+    ["rev10","📖","Revision Machine","Log 10 revision sessions","revisionSessions",10],
+    ["rev300","🧠","Five-Hour Focus","Log 300 revision minutes","revisionMinutes",300],
+    ["rev600","🎓","Ten-Hour Club","Log 600 revision minutes","revisionMinutes",600,true],
+    ["train1","🏐","Training Logged","Log your first training session","training",1],
+    ["train5","💪","Getting Reps","Log 5 training sessions","training",5],
+    ["train10","⚡","Ten Sessions","Log 10 training sessions","training",10],
+    ["train25","🏐","Court Regular","Log 25 training sessions","training",25,true],
+    ["match1","🏟️","Game Day","Log your first match","matches",1],
+    ["match5","🏟️","Match Rhythm","Log 5 matches","matches",5],
+    ["match10","🥇","Match Tested","Log 10 matches","matches",10],
+    ["jump1","⬆️","Baseline Set","Log your first vertical measurement","jumps",1],
+    ["jump5","🚀","Tracking the Bounce","Log 5 vertical measurements","jumps",5],
+    ["event5","📅","Planner","Add 5 calendar events","events",5],
+    ["event10","🗓️","Organised","Add 10 calendar events","events",10],
+    ["grades3","📊","Aim High","Set 3 GCSE target grades","grades",3],
+    ["goal1","🎯","Goal Setter","Create your first personal goal","goals",1],
+    ["goal3","🧭","Big Picture","Create 3 personal goals","goals",3],
+    ["customquest","🛠️","Quest Designer","Create your own quest","customQuests",1],
+    ["subjects","🎓","Made It Yours","Customise your GCSE subject list","subjects",1],
+    ["weeklyedit","📆","Own Your Week","Customise your weekly calendar","weekly",1]
+  ];
+
+  function safeJSON(key, fallback){
+    try{
+      const raw=localStorage.getItem(key);
+      return raw===null ? fallback : JSON.parse(raw);
+    }catch(e){ return fallback; }
+  }
+  function momentum(){
+    const s=safeJSON("vp_momentum_v1",{});
+    return {
+      totalXp:Number(s.totalXp||0),
+      level:Number(s.level||1),
+      streak:Number(s.streak||0),
+      questsDone:Number(s.questsDone||0),
+      achievements:Array.isArray(s.achievements)?s.achievements:[],
+      daily:s.daily||{},
+      weekly:s.weekly||{}
+    };
+  }
+  function isoDay(){return new Date().toISOString().slice(0,10)}
+  function isoWeek(){
+    const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+    const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
+    const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    return t.getUTCFullYear()+"-W"+String(Math.ceil((((t-y)/86400000)+1)/7)).padStart(2,"0");
+  }
+  function values(){
+    const s=momentum();
+    const rev=safeJSON("vp2_revision",[]);
+    const training=safeJSON("vp2_training",[]);
+    const matches=safeJSON("vp2_matches",[]);
+    const jumps=safeJSON("vp2_jumps",[]);
+    const events=safeJSON("vp2_events",[]);
+    const grades=safeJSON("vp6_grades",{});
+    const goals=safeJSON("vp6_goals",[]);
+    const custom=safeJSON("vp6_custom_quests",[]);
+    return {
+      xp:s.totalXp,level:s.level,streak:s.streak,quests:s.questsDone,
+      revisionSessions:Array.isArray(rev)?rev.length:0,
+      revisionMinutes:Array.isArray(rev)?rev.reduce((a,b)=>a+(Number(b.minutes)||0),0):0,
+      training:Array.isArray(training)?training.length:0,
+      matches:Array.isArray(matches)?matches.length:0,
+      jumps:Array.isArray(jumps)?jumps.length:0,
+      events:Array.isArray(events)?events.length:0,
+      grades:Object.values(grades||{}).filter(x=>x&&x.target).length,
+      goals:Array.isArray(goals)?goals.length:0,
+      customQuests:Array.isArray(custom)?custom.length:0,
+      subjects:localStorage.getItem("vp6_subjects")!==null?1:0,
+      weekly:localStorage.getItem("vp6_weekly")!==null?1:0
+    };
+  }
+
+  function renderCoreQuests(){
+    const s=momentum();
+
+    const daily=document.getElementById("dailyQuests");
+    if(daily){
+      daily.innerHTML=DEFAULT_DAILY.map(q=>{
+        const done=Array.isArray(s.daily.done)&&s.daily.done.includes(q.id);
+        return `<div class="quest ${done?"done":""}">
+          <div style="font-size:24px">${q.icon}</div>
+          <div class="quest-main"><div class="quest-title">${q.title}</div><div class="muted small">${q.desc}</div><div class="quest-reward">+${q.xp} XP</div></div>
+          <button class="btn ${done?"":"primary"}" ${done?"disabled":""} onclick="if(typeof completeDaily==='function')completeDaily('${q.id}')">${done?"Done ✓":"Complete"}</button>
+        </div>`;
+      }).join("");
+    }
+
+    const weekly=document.getElementById("weeklyQuests");
+    if(weekly){
+      const count=Number(s.weekly.questCount||0);
+      const cats=Array.isArray(s.weekly.categories)?s.weekly.categories:[];
+      const doneList=Array.isArray(s.weekly.done)?s.weekly.done:[];
+      weekly.innerHTML=DEFAULT_WEEKLY.map(q=>{
+        const progress=q.id==="balanced"?cats.length:count;
+        const done=doneList.includes(q.id), ready=progress>=q.target;
+        return `<div class="quest ${done?"done":""}">
+          <div style="font-size:24px">${q.icon}</div>
+          <div class="quest-main"><div class="quest-title">${q.title}</div><div class="muted small">${q.desc}</div><div class="quest-reward">${Math.min(progress,q.target)} / ${q.target} · +${q.xp} XP</div></div>
+          <button class="btn ${ready&&!done?"primary":""}" ${(!ready||done)?"disabled":""} onclick="if(typeof claimWeekly==='function')claimWeekly('${q.id}')">${done?"Claimed ✓":ready?"Claim":"Locked"}</button>
+        </div>`;
+      }).join("");
+    }
+  }
+
+  function renderExtraDefaults(){
+    const box=document.getElementById("vpDefaultQuestList");
+    if(!box)return;
+    const state=safeJSON("vp7_builtin_quests",{});
+    box.innerHTML=EXTRA_DEFAULT.map(q=>{
+      const period=q.type==="daily"?isoDay():isoWeek();
+      const done=state[q.id]===period;
+      return `<div class="vp-default-quest ${done?"done":""}">
+        <div class="top">
+          <div class="row" style="align-items:flex-start">
+            <div class="icon">${q.icon}</div>
+            <div><b>${q.name}</b><div class="muted small">${q.desc}</div><div class="reward">${q.type.toUpperCase()} · +${q.xp} XP</div></div>
+          </div>
+          <button class="btn ${done?"":"primary"}" ${done?"disabled":""}
+             onclick="if(typeof vpCompleteBuiltinQuest==='function'){vpCompleteBuiltinQuest('${q.id}')}else{alert('Quest system is loading. Refresh once.')}">
+             ${done?"Done ✓":"Complete"}
+          </button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  function renderRoadmap(){
+    const box=document.getElementById("vpAchievementRoadmap");
+    if(!box)return;
+    const s=momentum(),v=values(), unlocked=new Set(s.achievements);
+    const count=document.getElementById("vpRoadmapCount");
+    if(count)count.textContent=unlocked.size+" / "+ROADMAP.length;
+
+    box.innerHTML=ROADMAP.map(a=>{
+      const [id,icon,name,desc,key,target,rare]=a;
+      const current=Math.max(0,Number(v[key]||0));
+      const yes=unlocked.has(id) || current>=target;
+      const pct=Math.min(100,(current/target)*100);
+      return `<div class="vp-ach-item ${yes?"unlocked":""} ${rare?"rare":""}">
+        <div class="vp-ach-head">
+          <div class="vp-ach-icon">${yes?icon:"🔒"}</div>
+          <div class="vp-ach-body">
+            <div class="vp-ach-name">${name}${rare?" · Rare":""}</div>
+            <div class="vp-ach-need">${desc}</div>
+            <div class="vp-ach-status">${yes?"UNLOCKED ✓":Math.min(current,target)+" / "+target}</div>
+            <div class="vp-mini-progress"><div style="width:${pct}%"></div></div>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  function renderAchievementGrid(){
+    const box=document.getElementById("achievementGrid");
+    if(!box)return;
+    const s=momentum(),v=values(),unlocked=new Set(s.achievements);
+    box.innerHTML=ROADMAP.map(a=>{
+      const [id,icon,name,desc,key,target,rare]=a;
+      const yes=unlocked.has(id)||Number(v[key]||0)>=target;
+      return `<div class="achievement ${yes?"":"locked "} ${rare?"rare":""}">
+        <div class="ico">${yes?icon:"🔒"}</div>
+        <div class="name">${name}</div>
+        <div class="desc">${desc}${rare?" · Rare":""}</div>
+      </div>`;
+    }).join("");
+    const sum=document.getElementById("achievementSummary");
+    if(sum){
+      const n=ROADMAP.filter(a=>unlocked.has(a[0])||Number(v[a[4]]||0)>=a[5]).length;
+      sum.textContent=n+" / "+ROADMAP.length+" unlocked";
+    }
+  }
+
+  window.vpHardRender=function(){
+    try{renderCoreQuests()}catch(e){console.error("core quest render",e)}
+    try{renderExtraDefaults()}catch(e){console.error("default quest render",e)}
+    try{renderRoadmap()}catch(e){console.error("roadmap render",e)}
+    try{renderAchievementGrid()}catch(e){console.error("achievement render",e)}
+  };
+
+  document.addEventListener("DOMContentLoaded",()=>{
+    vpHardRender();
+    setTimeout(vpHardRender,150);
+    setTimeout(vpHardRender,800);
+  });
+
+  window.addEventListener("load",()=>setTimeout(vpHardRender,50));
+
+  // Re-render when Momentum is opened.
+  document.addEventListener("click",e=>{
+    const b=e.target.closest && e.target.closest("button");
+    if(b && /momentum/i.test(b.textContent||""))setTimeout(vpHardRender,60);
+  });
+})();
+</script>
+
+
+
+<button id="vpMobileMenuBtn" type="button" aria-label="Open navigation">☰</button>
+<div id="vpNavBackdrop" aria-hidden="true"></div>
+<script>
+(function(){
+  const btn = document.getElementById('vpMobileMenuBtn');
+  const backdrop = document.getElementById('vpNavBackdrop');
+  const nav = document.querySelector('nav');
+  if(!btn || !backdrop || !nav) return;
+
+  // iOS can create stacking contexts around the header. Moving the nav to
+  // body on phones guarantees the drawer is physically above the backdrop.
+  const placeholder = document.createComment('vp-nav-home');
+  nav.parentNode.insertBefore(placeholder, nav);
+
+  function placeNav(){
+    if(window.innerWidth <= 700){
+      if(nav.parentNode !== document.body) document.body.appendChild(nav);
+    } else if(placeholder.parentNode && nav.parentNode === document.body){
+      placeholder.parentNode.insertBefore(nav, placeholder.nextSibling);
+    }
+  }
+
+  function openNav(){
+    placeNav();
+    document.body.classList.add('vp-nav-open');
+    btn.textContent = '×';
+    btn.setAttribute('aria-label','Close navigation');
+  }
+
+  function closeNav(){
+    document.body.classList.remove('vp-nav-open');
+    btn.textContent = '☰';
+    btn.setAttribute('aria-label','Open navigation');
+  }
+
+  btn.addEventListener('click', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    document.body.classList.contains('vp-nav-open') ? closeNav() : openNav();
+  }, {passive:false});
+
+  backdrop.addEventListener('click', function(e){
+    e.preventDefault();
+    closeNav();
+  }, {passive:false});
+
+  // Close only AFTER the original inline onclick has had time to switch views.
+  nav.addEventListener('click', function(e){
+    const target = e.target.closest('button,a');
+    if(!target || window.innerWidth > 700) return;
+    setTimeout(closeNav, 120);
+  });
+
+  // Extra iPhone touch fallback: trigger a nav button if Safari suppresses click.
+  let touchStartTarget = null;
+  nav.addEventListener('touchstart', function(e){
+    touchStartTarget = e.target.closest('button,a');
+  }, {passive:true});
+
+  nav.addEventListener('touchend', function(e){
+    const target = e.target.closest('button,a');
+    if(!target || target !== touchStartTarget) return;
+    // Normally onclick fires itself. This fallback only runs if the active
+    // view did not change after the touch.
+    const onclick = target.getAttribute('onclick') || '';
+    const match = onclick.match(/show\(['"]([^'"]+)['"]/);
+    if(match){
+      const id = match[1];
+      setTimeout(function(){
+        const view = document.getElementById(id);
+        if(view && !view.classList.contains('active') && typeof window.show === 'function'){
+          window.show(id, target);
+        }
+      }, 40);
+    }
+    touchStartTarget = null;
+  }, {passive:true});
+
+  placeNav();
+  window.addEventListener('resize', function(){
+    closeNav();
+    placeNav();
+  });
+})();
+</script>
+
+</body>
+</html>
